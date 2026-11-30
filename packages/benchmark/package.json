@@ -14,8 +14,8 @@
     "test": "node --experimental-strip-types --test \"test/*.test.ts\""
   },
   "devDependencies": {
-    "@lvce-editor/server": "0.108.14",
-    "@types/node": "^26.6.6",
-    "playwright": "1.65.0"
+    "@lvce-editor/server": "0.128.9",
+    "@types/node": "^26.6.11",
+    "playwright": "1.65.1"
   }
 }
