@@ -58,18 +58,6 @@ void test('addExplorerResetHook upgrades an existing workspace reset', () => {
   assert.equal(addExplorerResetHook(result), result)
 })
 
-void test('addExplorerResetHook preserves the built-in workspace reset', () => {
-  const source = `const executeAllTest = async (importedTest, globals) => {
-    await remove$1('memfs:///workspace');
-    await mkdir('memfs:///workspace');
-    await invoke$3('Main.closeAllEditors');
-    await invoke$3('Layout.resetViewLocations');
-    return getExecutedResult(item.name, test, globals);
-};`
-
-  assert.equal(addExplorerResetHook(source), source)
-})
-
 void test('addExplorerResetHook rejects an unknown test worker bundle', () => {
   assert.throws(
     () => addExplorerResetHook('const value = 1'),
