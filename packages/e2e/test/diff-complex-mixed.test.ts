@@ -1,4 +1,4 @@
-import { test, expect } from '../src/fixtures.ts'
+import { test, expect, getLocatorHtml } from '../src/fixtures.ts'
 
 test('diff - complex mixed changes', async ({ page }) => {
   await page.goto('/diff/complex-mixed.html')
@@ -8,7 +8,7 @@ test('diff - complex mixed changes', async ({ page }) => {
   })
 
   const container = page.locator('#diff-container')
-  const innerHTML = await container.getHTML()()
+  const innerHTML = await getLocatorHtml(container)
   expect(innerHTML).toBe(
     '<div class="updated" id="new-id"><span>Updated Text</span><div>New Child</div></div>',
   )

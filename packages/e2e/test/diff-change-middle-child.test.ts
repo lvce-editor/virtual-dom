@@ -1,4 +1,4 @@
-import { test, expect } from '../src/fixtures.ts'
+import { test, expect, getLocatorHtml } from '../src/fixtures.ts'
 
 test('diff - change middle child', async ({ page }) => {
   await page.goto('/diff/change-middle-child.html')
@@ -8,7 +8,7 @@ test('diff - change middle child', async ({ page }) => {
   })
 
   const container = page.locator('#diff-container')
-  const innerHTML = await container.getHTML()()
+  const innerHTML = await getLocatorHtml(container)
   expect(innerHTML).toBe(
     '<div><span>First</span><span>Updated Middle</span><span>Third</span></div>',
   )

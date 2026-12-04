@@ -1,4 +1,4 @@
-import { test, expect } from '../src/fixtures.ts'
+import { test, expect, getLocatorHtml } from '../src/fixtures.ts'
 
 test('diff - text node split', async ({ page }) => {
   await page.goto('/diff/text-node-split.html')
@@ -8,7 +8,7 @@ test('diff - text node split', async ({ page }) => {
   })
 
   const container = page.locator('#diff-container')
-  const innerHTML = await container.getHTML()()
+  const innerHTML = await getLocatorHtml(container)
 
   // The expected output should have text nodes, not divs
   // Expected: <td class="TableCell"><span class="SearchHighlight">Abo</span>ut</td>

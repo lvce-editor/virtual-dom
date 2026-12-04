@@ -1,4 +1,4 @@
-import { test, expect } from '../src/fixtures.ts'
+import { test, expect, getLocatorHtml } from '../src/fixtures.ts'
 
 test('diff - deep nested structure', async ({ page }) => {
   await page.goto('/diff/deep-nested.html')
@@ -8,7 +8,7 @@ test('diff - deep nested structure', async ({ page }) => {
   })
 
   const container = page.locator('#diff-container')
-  const innerHTML = await container.getHTML()()
+  const innerHTML = await getLocatorHtml(container)
   expect(innerHTML).toBe(
     '<div><div><div><span>Deep Text</span></div></div></div>',
   )

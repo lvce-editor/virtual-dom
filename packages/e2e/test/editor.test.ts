@@ -1,4 +1,4 @@
-import { test, expect } from '../src/fixtures.ts'
+import { test, expect, getLocatorHtml } from '../src/fixtures.ts'
 
 test.skip('diff - editor', async ({ page }) => {
   await page.goto('/diff/editor.html')
@@ -8,6 +8,6 @@ test.skip('diff - editor', async ({ page }) => {
   })
 
   const container = page.locator('#diff-container')
-  const innerHTML = await container.getHTML()()
+  const innerHTML = await getLocatorHtml(container)
   expect(innerHTML).toBe('<div><span>First</span><span>Second</span></div>')
 })
