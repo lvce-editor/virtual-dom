@@ -38,6 +38,6 @@
     }
   },
   "devDependencies": {
-    "@lvce-editor/constants": "^5.32.0"
+    "@lvce-editor/constants": "^5.33.0"
   }
 }
