@@ -6,12 +6,10 @@ test('diff - event.target.dataset resolves camel-cased data keys and missing val
   await page.goto('/diff/event-target-dataset.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const commands = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestCommands
   })
 

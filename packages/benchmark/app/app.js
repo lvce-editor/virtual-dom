@@ -79,14 +79,15 @@ const scenarioNames = new Map([
 const microScenarioIds = new Set(['create-elements-10k', 'set-props-10k'])
 const eventMap = {}
 const newEventMap = {}
+const explorerItemLabel = 'Explorer item'
 const microScenarioProps = {
-  ariaLabel: 'Explorer item',
+  ariaLabel: explorerItemLabel,
   childCount: 0,
   className: 'ExplorerItem',
   draggable: true,
   role: AriaRoles.TreeItem,
   tabIndex: -1,
-  title: 'Explorer item',
+  title: explorerItemLabel,
   type: VirtualDomElements.Div,
 }
 const idCellDom = {

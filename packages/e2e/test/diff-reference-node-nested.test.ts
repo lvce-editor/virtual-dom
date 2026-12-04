@@ -4,7 +4,6 @@ test('diff - reference node nested', async ({ page }) => {
   await page.goto('/diff/reference-node-nested.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
@@ -21,8 +20,8 @@ test('diff - reference node nested', async ({ page }) => {
   expect(count).toBe(2)
 
   // Verify the first reference node
-  await expect(refNodes.first()).toContainText('Inner Component')
+  await expect(refNodes.nth(0)).toContainText('Inner Component')
 
   // Verify the second reference node
-  await expect(refNodes.last()).toContainText('Footer Component')
+  await expect(refNodes.nth(1)).toContainText('Footer Component')
 })

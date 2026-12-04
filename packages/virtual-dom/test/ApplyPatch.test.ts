@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, jest, test } from '@jest/globals'
 import type { Patch } from '../src/parts/Patch/Patch.ts'
 import * as ApplyPatch from '../src/parts/ApplyPatch/ApplyPatch.ts'

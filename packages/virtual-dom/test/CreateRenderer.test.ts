@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, jest, test } from '@jest/globals'
 import { createRenderer } from '../src/parts/CreateRenderer/CreateRenderer.ts'
 import * as Instances from '../src/parts/Instances/Instances.ts'

@@ -38,7 +38,9 @@ const retainFileSystemHandle = async (
   item: DataTransferItem,
 ): Promise<FileSystemHandle | undefined> => {
   // getAsFileSystemHandle must be invoked while the drag data store is readable.
-  const { getAsFileSystemHandle } = item as any
+  const { getAsFileSystemHandle } = item as DataTransferItem & {
+    readonly getAsFileSystemHandle?: () => Promise<FileSystemHandle | undefined>
+  }
   if (typeof getAsFileSystemHandle !== 'function') {
     return undefined
   }

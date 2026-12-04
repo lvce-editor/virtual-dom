@@ -4,12 +4,10 @@ test('diff - add 10k adjacent text nodes', async ({ page }) => {
   await page.goto('/diff/large-dom-changes.html#add-text-nodes')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomLargeDiffResult
   })
 

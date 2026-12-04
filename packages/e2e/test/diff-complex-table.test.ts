@@ -4,7 +4,6 @@ test('diff - complex table changes', async ({ page }) => {
   await page.goto('/diff/complex-table.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

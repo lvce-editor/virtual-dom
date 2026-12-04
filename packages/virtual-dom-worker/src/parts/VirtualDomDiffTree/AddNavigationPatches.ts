@@ -8,7 +8,7 @@ export const addNavigationPatches = (
   currentPath: number[] = [],
 ): void => {
   // Only add navigation if we're not at the root
-  if (path.length === 0 && currentIndex === 0) {
+  if (currentIndex === 0 && path.length === 0) {
     return
   }
 

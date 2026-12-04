@@ -12,7 +12,6 @@ test('diff - data3 editor row regression', async ({ page }) => {
   await page.goto('/diff/data3-editor-row-regression.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

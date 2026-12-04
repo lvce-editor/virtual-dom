@@ -6,12 +6,10 @@ test('rememberFocus - preserves focused input state and layout styles', async ({
   await page.goto('/diff/remember-focus-input-state.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomRememberFocusResult
   })
 

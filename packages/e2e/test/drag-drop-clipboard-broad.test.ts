@@ -4,12 +4,10 @@ test('broad drag drop and clipboard e2e coverage', async ({ page }) => {
   await page.goto('/diff/drag-drop-clipboard-broad.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomBroadDragDropClipboardResult
   })
 

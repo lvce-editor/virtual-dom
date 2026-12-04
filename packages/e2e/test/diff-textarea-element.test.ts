@@ -4,7 +4,6 @@ test('diff - textarea element changes', async ({ page }) => {
   await page.goto('/diff/textarea-element.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

@@ -5,10 +5,7 @@ export const getActiveElementInside = (
     return undefined
   }
   const $ActiveElement = document.activeElement as HTMLElement
-  if (!$ActiveElement) {
-    return undefined
-  }
-  if (!$Viewlet.contains($ActiveElement)) {
+  if (!$ActiveElement || !$Viewlet.contains($ActiveElement)) {
     return undefined
   }
   return $ActiveElement

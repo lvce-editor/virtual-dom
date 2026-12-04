@@ -4,7 +4,6 @@ test.skip('diff - label input structure changes', async ({ page }) => {
   await page.goto('/diff/label-input-structure.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

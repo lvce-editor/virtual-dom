@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import { getUidTarget } from '../src/parts/GetUidTarget/GetUidTarget.ts'
 import { uidSymbol } from '../src/parts/UidSymbol/UidSymbol.ts'

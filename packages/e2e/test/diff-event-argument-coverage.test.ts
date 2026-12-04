@@ -4,12 +4,10 @@ test('diff - exposes additional browser event arguments', async ({ page }) => {
   await page.goto('/diff/event-argument-coverage.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomEventArgumentCoverageResult
   })
 

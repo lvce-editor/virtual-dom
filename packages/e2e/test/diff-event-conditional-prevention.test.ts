@@ -6,12 +6,10 @@ test('diff - conditionally prevents defaults and stops propagation', async ({
   await page.goto('/diff/event-conditional-prevention.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomConditionalPreventionResult
   })
 

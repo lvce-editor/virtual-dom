@@ -4,12 +4,11 @@ test('diff - nested lists changes', async ({ page }) => {
   await page.goto('/diff/nested-lists.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const container = page.locator('#diff-container')
-  const ul = container.locator('ul').first()
+  const ul = container.locator('ul').nth(0)
   await expect(ul).toBeVisible()
   // Use > to select only direct children
   const lis = ul.locator('> li')

@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import { renderInternal } from '../src/parts/RenderInternal/RenderInternal.ts'
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
@@ -104,9 +104,11 @@ test('renderInternal - preserves root and nested sibling order', () => {
     { type: VirtualDomElements.Text, childCount: 0, text: 'after' },
   ]
   renderInternal($Parent, elements, {})
-  expect($Parent.innerHTML).toBe(
-    'before<div>first<span>second</span></div>after',
-  )
+  expect(
+    Array.from($Parent.childNodes, (node) =>
+      node instanceof Element ? node.outerHTML : node.nodeValue,
+    ),
+  ).toEqual(['before', '<div>first<span>second</span></div>', 'after'])
 })
 
 test('renderInternal - renders a wide tree without spreading children as arguments', () => {

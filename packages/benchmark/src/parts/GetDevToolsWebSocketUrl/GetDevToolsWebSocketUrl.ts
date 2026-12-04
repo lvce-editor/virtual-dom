@@ -11,7 +11,7 @@ export const getDevToolsWebSocketUrl = async (
   while (true) {
     try {
       const content = await readFile(filePath, 'utf8')
-      const [port, path] = content.trim().split(/\r?\n/)
+      const [port, path] = content.trim().split(/\r?\n/, 2)
       if (port && path) {
         return `ws://127.0.0.1:${port}${path}`
       }

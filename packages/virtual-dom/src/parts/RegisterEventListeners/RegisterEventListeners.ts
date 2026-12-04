@@ -1,6 +1,7 @@
+import type { EventMap } from '../EventMap/EventMap.ts'
 import * as CreateEventListenerFunction from '../CreateEventListenerFunction/CreateEventListenerFunction.ts'
 
-const listeners = Object.create(null)
+const listeners: Record<string, EventMap | undefined> = Object.create(null)
 
 export const registerEventListeners = (id, eventListeners): void => {
   const map = Object.create(null)
@@ -11,7 +12,9 @@ export const registerEventListeners = (id, eventListeners): void => {
   listeners[id] = map
 }
 
-export const getEventListenerMap = (id: any): any => {
+export const getEventListenerMap = (
+  id: string | number,
+): EventMap | undefined => {
   const map = listeners[id]
   return map
 }

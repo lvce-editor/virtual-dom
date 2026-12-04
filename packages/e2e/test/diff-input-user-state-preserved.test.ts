@@ -6,12 +6,10 @@ test('diff - input user state is preserved across unrelated patches', async ({
   await page.goto('/diff/input-user-state-preserved.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomInputStateResult
   })
 

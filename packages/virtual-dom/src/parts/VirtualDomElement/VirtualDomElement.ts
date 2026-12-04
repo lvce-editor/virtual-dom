@@ -1,3 +1,4 @@
+import type { EventMap } from '../EventMap/EventMap.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as ElementTagMap from '../ElementTagMap/ElementTagMap.ts'
 import * as Instances from '../Instances/Instances.ts'
@@ -20,14 +21,14 @@ const svgElementTypes = new Set([
   VirtualDomElements.Use,
 ])
 
-const renderDomTextNode = (element: any): Text => {
-  return document.createTextNode(element.text)
+const renderDomTextNode = (element: VirtualDomNode): Text => {
+  return document.createTextNode(element.text as string)
 }
 
 const renderDomElement = (
   element: VirtualDomNode,
-  eventMap: any,
-  newEventMap: any,
+  eventMap: EventMap,
+  newEventMap: EventMap | undefined,
 ): Element => {
   const tag = ElementTagMap.getElementTag(element.type)
   const $Element = svgElementTypes.has(element.type)
@@ -39,10 +40,10 @@ const renderDomElement = (
 
 const renderReferenceNode = (
   element: VirtualDomNode,
-  eventMap: any,
-  newEventMap: any,
-): any => {
-  const instance = Instances.get(element.uid)
+  eventMap: EventMap,
+  newEventMap: EventMap | undefined,
+): Node => {
+  const instance = Instances.get(element.uid as string | number)
   if (!instance || !instance.state) {
     return document.createTextNode('Reference node not found')
   }
@@ -56,8 +57,8 @@ const renderReferenceNode = (
 
 export const render = (
   element: VirtualDomNode,
-  eventMap: any,
-  newEventMap?: any,
+  eventMap: EventMap,
+  newEventMap?: EventMap,
 ): Node => {
   switch (element.type) {
     case VirtualDomElements.Reference:

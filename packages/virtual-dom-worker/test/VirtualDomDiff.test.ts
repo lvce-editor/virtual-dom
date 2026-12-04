@@ -5,17 +5,24 @@ import * as PatchType from '../src/parts/PatchType/PatchType.ts'
 import { text } from '../src/parts/Text/Text.ts'
 import { diff } from '../src/parts/VirtualDomDiff/VirtualDomDiff.ts'
 
-test('diff - text node changed', () => {
-  const oldNodes = [text('hello')]
-  const newNodes = [text('world')]
-  const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
-    {
-      type: PatchType.SetText,
-      value: 'world',
-    },
-  ])
-})
+test.each([
+  {
+    before: 'hello',
+    after: 'world',
+    expected: [{ type: PatchType.SetText, value: 'world' }],
+  },
+  {
+    before: '',
+    after: 'hello',
+    expected: [{ type: PatchType.SetText, value: 'hello' }],
+  },
+  { before: 'hello', after: 'hello', expected: [] },
+] as const)(
+  'diff - text node from "$before" to "$after"',
+  ({ before, after, expected }) => {
+    expect(diff([text(before)], [text(after)])).toEqual(expected)
+  },
+)
 
 test('diff - attribute changed 1', () => {
   const oldNodes = [
@@ -276,18 +283,6 @@ test('diff - change node type with attributes', () => {
           childCount: 0,
         },
       ],
-    },
-  ])
-})
-
-test('diff - empty text to non-empty text', () => {
-  const oldNodes = [text('')]
-  const newNodes = [text('hello')]
-  const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
-    {
-      type: PatchType.SetText,
-      value: 'hello',
     },
   ])
 })
@@ -643,13 +638,6 @@ test('diff - button to input conversion', () => {
       ],
     },
   ])
-})
-
-test('diff - same text content should not generate patches', () => {
-  const oldNodes = [text('hello')]
-  const newNodes = [text('hello')]
-  const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([])
 })
 
 test('diff - multiple text nodes in sequence', () => {

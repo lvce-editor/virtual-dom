@@ -8,7 +8,7 @@ export const getTotalChildCount = (
   let pending = 1
   while (pending) {
     const node = nodes[i]
-    pending += node.childCount
+    pending += node.childCount!
     pending--
     i++
   }

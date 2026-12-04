@@ -1,3 +1,4 @@
+import type { EventMap } from '../EventMap/EventMap.ts'
 import type { render as RenderElement } from '../VirtualDomElement/VirtualDomElement.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as RenderInternal from '../RenderInternal/RenderInternal.ts'
@@ -29,7 +30,6 @@ const styleProperties = new Set([
 export const removeAttribute = ($Element: HTMLElement, key: string): void => {
   // Handle style properties
   if (styleProperties.has(key)) {
-    // @ts-ignore - dynamic style property access
     $Element.style[key] = ''
     return
   }
@@ -52,7 +52,7 @@ export const removeChild = ($Element: HTMLElement, index: number): void => {
 export const add = (
   $Element: HTMLElement,
   nodes: readonly VirtualDomNode[],
-  eventMap: Record<string, any> = {},
+  eventMap: EventMap = {},
   renderElement?: typeof RenderElement,
 ): void => {
   RenderInternal.renderInternal(
@@ -67,7 +67,7 @@ export const add = (
 export const replace = (
   $Element: HTMLElement | Text,
   nodes: readonly VirtualDomNode[],
-  eventMap: Record<string, any> = {},
+  eventMap: EventMap = {},
   renderElement?: typeof RenderElement,
 ): Node => {
   // Create a temporary container to render the new nodes

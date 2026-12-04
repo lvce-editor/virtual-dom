@@ -1,17 +1,16 @@
 import type { Page } from '@playwright/test'
-import { test, expect } from '../src/fixtures.ts'
+import { test, expect, getLocatorHtml } from '../src/fixtures.ts'
 
 const openCase = async (page: Page, caseName: string): Promise<void> => {
   await page.goto(`/diff/structural-edge-cases.html#${caseName}`)
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 }
 
 const expectHtml = async (page: Page, expected: string): Promise<void> => {
   const container = page.locator('#diff-container')
-  expect(await container.innerHTML()).toBe(expected)
+  expect(await getLocatorHtml(container)).toBe(expected)
 }
 
 test('diff - prepend text in a nested element', async ({ page }) => {

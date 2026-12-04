@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test, jest } from '@jest/globals'
 
 const mockComponentUid = {

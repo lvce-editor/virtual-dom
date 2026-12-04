@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test, jest, beforeEach } from '@jest/globals'
 
 const mockGetEventListenerOptions = {

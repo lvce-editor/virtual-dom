@@ -4,7 +4,6 @@ test('diff - style attributes changes', async ({ page }) => {
   await page.goto('/diff/style-attributes.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

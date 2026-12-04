@@ -1,6 +1,12 @@
 import { isInputElement } from '../IsInputElement/IsInputElement.ts'
 
-export const preventEventsMaybe = (info: any, event: any): void => {
+export const preventEventsMaybe = (
+  info: {
+    readonly preventDefault?: boolean | number
+    readonly stopPropagation?: boolean
+  },
+  event: Readonly<Event>,
+): void => {
   if (info.preventDefault === 2) {
     if (!isInputElement(event.target)) {
       event.preventDefault()

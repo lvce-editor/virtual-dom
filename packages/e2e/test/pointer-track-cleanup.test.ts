@@ -6,12 +6,10 @@ test('pointer tracking removes transient listeners after pointerup or lostpointe
   await page.goto('/diff/pointer-track-cleanup.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomPointerTrackCleanupResult
   })
 

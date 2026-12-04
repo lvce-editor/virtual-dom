@@ -1,3 +1,4 @@
+import type { EventHandler } from '../EventMap/EventMap.ts'
 import { applyDragInfoMaybe } from '../ApplyDragInfoMaybe/ApplyDragInfoMaybe.ts'
 import * as ComponentUid from '../ComponentUid/ComponentUid.ts'
 import * as DomEventType from '../DomEventType/DomEventType.ts'
@@ -31,15 +32,17 @@ const applyPointerTrackMaybe = (info, map, event): void => {
   target.addEventListener(DomEventType.lostpointercapture, handlePointerUp)
 }
 
-export const createFn = (info, map): any => {
-  const fn = (event): void => {
+export const createFn = (info, map): EventHandler => {
+  const fn: EventHandler & { capture?: boolean; passive?: boolean } = (
+    event: Event,
+  ): void => {
     if (EventState.enabled()) {
       return
     }
     const uid = ComponentUid.getComponentUidFromEvent(event)
     const args = GetEventListenerArgs.getEventListenerArgs(info.params, event)
     preventEventsMaybe(info, event)
-    applyDragInfoMaybe(event)
+    applyDragInfoMaybe(event as DragEvent)
     applyPointerTrackMaybe(info, map, event)
     if (args.length === 0) {
       return

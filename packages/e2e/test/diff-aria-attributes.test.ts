@@ -4,7 +4,6 @@ test('diff - aria attributes changes', async ({ page }) => {
   await page.goto('/diff/aria-attributes.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

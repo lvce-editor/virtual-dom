@@ -4,7 +4,6 @@ test('diff - pre code structure changes', async ({ page }) => {
   await page.goto('/diff/pre-code-structure.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

@@ -1,3 +1,3 @@
-export const isInputElement = (element: HTMLElement): boolean => {
+export const isInputElement = (element: EventTarget | null): boolean => {
   return element instanceof HTMLInputElement
 }

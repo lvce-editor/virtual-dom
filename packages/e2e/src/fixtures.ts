@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test'
 import { test as base } from '@playwright/test'
 
 export const test = base.extend({
@@ -34,5 +35,10 @@ export const test = base.extend({
     { scope: 'test', timeout: 15_000 },
   ],
 })
+
+export const getLocatorHtml = (locator: Readonly<Locator>): Promise<string> => {
+  // eslint-disable-next-line unicorn/prefer-dom-node-html-methods -- This is Playwright's cross-browser Locator API.
+  return locator.innerHTML()
+}
 
 export { expect } from '@playwright/test'

@@ -14,7 +14,7 @@ const toCamelCase = (key: string): string => {
 
 export const setStyle = (
   $Element: HTMLElement | SVGElement,
-  styleString: string,
+  styleString: unknown,
 ): void => {
   if (typeof styleString !== 'string') {
     return

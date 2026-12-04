@@ -1,13 +1,13 @@
-const cache = new Map()
+const cache = new Map<EventListener, EventListener>()
 
-export const has = (listener): boolean => {
+export const has = (listener: EventListener): boolean => {
   return cache.has(listener)
 }
 
-export const set = (listener, value): void => {
+export const set = (listener: EventListener, value: EventListener): void => {
   cache.set(listener, value)
 }
 
-export const get = (listener): any => {
+export const get = (listener: EventListener): EventListener | undefined => {
   return cache.get(listener)
 }

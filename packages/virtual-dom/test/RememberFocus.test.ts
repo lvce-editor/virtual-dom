@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import * as EventState from '../src/parts/EventState/EventState.ts'
 import * as Instances from '../src/parts/Instances/Instances.ts'
@@ -81,9 +81,9 @@ test('rememberFocus - updates attributes on the preserved focused element', () =
   ]
 
   const $NewViewlet = rememberFocus($Viewlet, dom, {}, 1)
-  const $NewToggle = (
-    $NewViewlet as HTMLElement
-  ).querySelector<HTMLButtonElement>('[name="ToggleReplace"]')
+  const $NewToggle = $NewViewlet.querySelector<HTMLButtonElement>(
+    '[name="ToggleReplace"]',
+  )
 
   expect($NewToggle).toBe($Toggle)
   expect(document.activeElement).toBe($Toggle)
@@ -159,9 +159,9 @@ test('rememberFocus - uses the new value when a readonly input becomes editable'
   ]
 
   const $NewViewlet = rememberFocus($Viewlet, dom, {}, 1)
-  const $NewInput = (
-    $NewViewlet as HTMLElement
-  ).querySelector<HTMLInputElement>('[name="secret-value"]')
+  const $NewInput = $NewViewlet.querySelector<HTMLInputElement>(
+    '[name="secret-value"]',
+  )
 
   expect($NewInput?.readOnly).toBe(false)
   expect($NewInput?.value).toBe('plain-text-secret')
@@ -198,9 +198,9 @@ test('rememberFocus - uses the new value when an editable input becomes readonly
   ]
 
   const $NewViewlet = rememberFocus($Viewlet, dom, {}, 1)
-  const $NewInput = (
-    $NewViewlet as HTMLElement
-  ).querySelector<HTMLInputElement>('[name="secret-value"]')
+  const $NewInput = $NewViewlet.querySelector<HTMLInputElement>(
+    '[name="secret-value"]',
+  )
 
   expect($NewInput?.readOnly).toBe(true)
   expect($NewInput?.value).toBe('masked')

@@ -1,3 +1,4 @@
+import type { EventMap } from '../EventMap/EventMap.ts'
 import * as AttachEvent from '../AttachEvent/AttachEvent.ts'
 import * as SetStyle from '../SetStyle/SetStyle.ts'
 
@@ -71,10 +72,10 @@ type VirtualDomElement = HTMLElement | SVGElement
 const setOptionalAttribute = (
   $Element: VirtualDomElement,
   attributeName: string,
-  value: any,
+  value: unknown,
 ): void => {
   if (value) {
-    $Element.setAttribute(attributeName, value)
+    $Element.setAttribute(attributeName, value as string)
     return
   }
   $Element.removeAttribute(attributeName)
@@ -83,10 +84,10 @@ const setOptionalAttribute = (
 const setDimension = (
   $Element: HTMLElement,
   key: 'height' | 'width',
-  value: any,
+  value: unknown,
 ): void => {
   if ($Element instanceof HTMLImageElement) {
-    $Element[key] = value
+    $Element[key] = value as number
     return
   }
   if ($Element instanceof HTMLCanvasElement) {
@@ -97,29 +98,37 @@ const setDimension = (
       $Element.setAttribute(key, attributeValue)
     }
   }
-  $Element.style[key] = typeof value === 'number' ? `${value}px` : value
+  $Element.style[key] =
+    typeof value === 'number' ? `${value}px` : (value as string)
 }
 
 const setPixelStyle = (
   $Element: HTMLElement,
   key: string,
-  value: any,
+  value: unknown,
 ): void => {
-  $Element.style[key] = typeof value === 'number' ? `${value}px` : value
+  $Element.style[key] =
+    typeof value === 'number' ? `${value}px` : (value as string)
 }
 
 const setEventProp = (
   $Element: VirtualDomElement,
   key: string,
-  value: any,
-  eventMap: any,
-  newEventMap?: any,
+  value: unknown,
+  eventMap: EventMap,
+  newEventMap?: EventMap,
 ): void => {
   if (!eventMap || !value) {
     return
   }
   const eventName = key.slice(2).toLowerCase()
-  AttachEvent.attachEvent($Element, eventMap, eventName, value, newEventMap)
+  AttachEvent.attachEvent(
+    $Element,
+    eventMap,
+    eventName,
+    value as string,
+    newEventMap,
+  )
 }
 
 export const removeProp = ($Element: VirtualDomElement, key: string): void => {
@@ -157,7 +166,11 @@ export const removeProp = ($Element: VirtualDomElement, key: string): void => {
   $Element.removeAttribute(attributeName)
 }
 
-const setSvgProp = ($Element: SVGElement, key: string, value: any): void => {
+const setSvgProp = (
+  $Element: SVGElement,
+  key: string,
+  value: unknown,
+): void => {
   if (key === 'style') {
     SetStyle.setStyle($Element, value)
     return
@@ -166,7 +179,11 @@ const setSvgProp = ($Element: SVGElement, key: string, value: any): void => {
   $Element.setAttribute(attributeName, String(value))
 }
 
-const setHtmlProp = ($Element: HTMLElement, key: string, value: any): void => {
+const setHtmlProp = (
+  $Element: HTMLElement,
+  key: string,
+  value: unknown,
+): void => {
   if (key.startsWith('aria-')) {
     $Element.setAttribute(key, String(value))
     return
@@ -177,16 +194,16 @@ const setHtmlProp = ($Element: HTMLElement, key: string, value: any): void => {
       setOptionalAttribute($Element, 'aria-activedescendant', value)
       return
     case 'ariaControls':
-      $Element.setAttribute('aria-controls', value)
+      $Element.setAttribute('aria-controls', value as string)
       return
     case 'ariaDescribedBy':
-      $Element.setAttribute('aria-describedby', value)
+      $Element.setAttribute('aria-describedby', value as string)
       return
     case 'ariaInvalid':
-      $Element.setAttribute('aria-invalid', value)
+      $Element.setAttribute('aria-invalid', value as string)
       return
     case 'ariaLabelledBy':
-      $Element.setAttribute('aria-labelledby', value)
+      $Element.setAttribute('aria-labelledby', value as string)
       return
     case 'ariaOwns':
       setOptionalAttribute($Element, 'aria-owns', value)
@@ -200,7 +217,7 @@ const setHtmlProp = ($Element: HTMLElement, key: string, value: any): void => {
 
   if (key === 'id') {
     if (value) {
-      $Element[key] = value
+      $Element[key] = value as string
     } else {
       $Element.removeAttribute(key)
     }
@@ -213,8 +230,7 @@ const setHtmlProp = ($Element: HTMLElement, key: string, value: any): void => {
   }
 
   if (key === 'inputType') {
-    // @ts-ignore
-    $Element.type = value
+    ;($Element as HTMLInputElement).type = value as string
     return
   }
 
@@ -224,8 +240,8 @@ const setHtmlProp = ($Element: HTMLElement, key: string, value: any): void => {
   }
 
   if (key === 'maskImage') {
-    $Element.style.maskImage = `url('${value}')`
-    $Element.style.webkitMaskImage = `url('${value}')`
+    $Element.style.maskImage = `url('${value as string}')`
+    $Element.style.webkitMaskImage = `url('${value as string}')`
     return
   }
 
@@ -235,12 +251,12 @@ const setHtmlProp = ($Element: HTMLElement, key: string, value: any): void => {
   }
 
   if (key === 'translate') {
-    $Element.style[key] = value
+    $Element.style[key] = value as string
     return
   }
 
   if (key.startsWith('data-')) {
-    $Element.dataset[key.slice('data-'.length)] = value
+    $Element.dataset[key.slice('data-'.length)] = value as string
     return
   }
 
@@ -250,9 +266,9 @@ const setHtmlProp = ($Element: HTMLElement, key: string, value: any): void => {
 export const setProp = (
   $Element: VirtualDomElement,
   key: string,
-  value: any,
-  eventMap: any,
-  newEventMap?: any,
+  value: unknown,
+  eventMap: EventMap,
+  newEventMap?: EventMap,
 ): void => {
   if (eventProps.has(key)) {
     setEventProp($Element, key, value, eventMap, newEventMap)

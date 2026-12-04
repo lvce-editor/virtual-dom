@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test, jest } from '@jest/globals'
 import * as ApplyPatch from '../src/parts/ApplyPatch/ApplyPatch.ts'
 import { renderInto } from '../src/parts/VirtualDom/VirtualDom.ts'

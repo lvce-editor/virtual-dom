@@ -6,12 +6,10 @@ test('diff - event preventDefault honors listener options', async ({
   await page.goto('/diff/event-prevent-default-options.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomPreventDefaultResult
   })
 

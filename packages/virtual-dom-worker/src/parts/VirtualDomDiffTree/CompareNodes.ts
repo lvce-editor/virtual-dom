@@ -65,7 +65,7 @@ export const compareNodes = (
   if (referenceChanged) {
     patches.push({
       type: PatchType.SetReferenceNodeUid,
-      uid: newNode.uid,
+      uid: newNode.uid as string,
     })
   }
 
@@ -77,7 +77,7 @@ export const compareNodes = (
     if (oldNode.text !== newNode.text) {
       patches.push({
         type: PatchType.SetText,
-        value: newNode.text,
+        value: newNode.text as string,
       })
     }
     return patches

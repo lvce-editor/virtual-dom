@@ -4,7 +4,6 @@ test('diff - reorder children', async ({ page }) => {
   await page.goto('/diff/reorder-children.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

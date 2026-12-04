@@ -4,7 +4,6 @@ test('diff - section aside structure changes', async ({ page }) => {
   await page.goto('/diff/section-aside-structure.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

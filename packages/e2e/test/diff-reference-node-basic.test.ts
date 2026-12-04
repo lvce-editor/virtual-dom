@@ -4,7 +4,6 @@ test('diff - reference node basic', async ({ page }) => {
   await page.goto('/diff/reference-node-basic.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

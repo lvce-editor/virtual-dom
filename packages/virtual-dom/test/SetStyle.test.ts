@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import * as SetStyle from '../src/parts/SetStyle/SetStyle.ts'
 
@@ -43,7 +43,7 @@ test('setStyle - handles style values with spaces', () => {
 
 test('setStyle - ignores non-string input', () => {
   const $Element = document.createElement('div')
-  SetStyle.setStyle($Element, null as any)
+  SetStyle.setStyle($Element, null)
   expect($Element.style).toHaveLength(0)
 })
 

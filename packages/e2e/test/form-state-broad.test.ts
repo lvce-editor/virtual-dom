@@ -4,7 +4,6 @@ test('broad form state e2e coverage', async ({ page }) => {
   await page.goto('/diff/form-state-broad.html')
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomBroadFormStateResult
   })
 

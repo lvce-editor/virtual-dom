@@ -81,7 +81,7 @@ const updateTextNode = (
     applyPendingPatches(state)
     state.patches.push({
       type: PatchType.SetText,
-      value: newNode.text,
+      value: newNode.text as string,
     })
   }
   state.i++
