@@ -1,3 +1,5 @@
+import type { EventMap } from '../EventMap/EventMap.ts'
+import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as ComponentUid from '../ComponentUid/ComponentUid.ts'
 import * as EventState from '../EventState/EventState.ts'
 import { getActiveElementInside } from '../GetActiveElementInside/GetActiveElementInside.ts'
@@ -13,7 +15,7 @@ const getInputMap = ($Viewlet: HTMLElement): Record<string, string> => {
   const $$Inputs = QueryInputs.queryInputs($Viewlet)
   const inputMap = Object.create(null)
   for (const $Input of $$Inputs) {
-    if (!$Input.readOnly) {
+    if (!('readOnly' in $Input && $Input.readOnly)) {
       inputMap[$Input.name] = $Input.value
     }
   }
@@ -56,10 +58,7 @@ const restoreFocusedElement = (
   const $NewFocused = $New.querySelector<HTMLInputElement>(
     `[name="${CSS.escape(focused)}"]`,
   )
-  if (!$NewFocused) {
-    return
-  }
-  if ($NewFocused.readOnly) {
+  if (!$NewFocused || $NewFocused.readOnly) {
     return
   }
   const $Previous = $Hidden.firstChild as HTMLInputElement | null
@@ -75,8 +74,8 @@ const restoreFocusedElement = (
 
 const renderWithUid = (
   $Viewlet: HTMLElement,
-  dom: any[],
-  eventMap: any,
+  dom: readonly VirtualDomNode[],
+  eventMap: EventMap,
   uid: number,
   inputMap: Record<string, string>,
   focused: string | null,
@@ -98,7 +97,7 @@ const renderWithUid = (
   ComponentUid.setComponentUid($New, uid)
   const $$NewInputs = QueryInputs.queryInputs($New)
   for (const $Input of $$NewInputs) {
-    if (!$Input.readOnly) {
+    if (!('readOnly' in $Input && $Input.readOnly)) {
       $Input.value = inputMap[$Input.name] || $Input.value || ''
     }
   }
@@ -121,9 +120,8 @@ const restoreFocus = (
     return
   }
   if (isTreeFocused) {
-    const $Tree = $Viewlet.querySelector(':scope [role="tree"]')
+    const $Tree = $Viewlet.querySelector<HTMLElement>(':scope [role="tree"]')
     if ($Tree) {
-      // @ts-ignore
       focusElement($Tree)
     }
     return
@@ -131,19 +129,20 @@ const restoreFocus = (
   if (!focused) {
     return
   }
-  const $Focused = $Viewlet.querySelector(`[name="${CSS.escape(focused)}"]`)
+  const $Focused = $Viewlet.querySelector<HTMLElement>(
+    `[name="${CSS.escape(focused)}"]`,
+  )
   if ($Focused) {
-    // @ts-ignore
     focusElement($Focused)
   }
 }
 
 export const rememberFocus = (
   $Viewlet: HTMLElement,
-  dom: any[],
-  eventMap: any,
+  dom: readonly VirtualDomNode[],
+  eventMap: EventMap,
   uid = 0,
-): any => {
+): HTMLElement => {
   EventState.startIgnore()
   try {
     const oldLeft = $Viewlet.style.left
@@ -156,7 +155,7 @@ export const rememberFocus = (
       $Viewlet.getAttribute('role') === 'tree' && activeElement === $Viewlet
     const focused = activeElement?.getAttribute('name') || null
     if (uid) {
-      const numericUid = Number(uid)
+      const numericUid = uid
       const inputMap = getInputMap($Viewlet)
       $Viewlet = renderWithUid(
         $Viewlet,

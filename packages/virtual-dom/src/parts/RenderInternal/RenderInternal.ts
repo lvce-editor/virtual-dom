@@ -1,11 +1,12 @@
+import type { EventMap } from '../EventMap/EventMap.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as VirtualDomElement from '../VirtualDomElement/VirtualDomElement.ts'
 
 export const renderInternal = (
   $Parent: HTMLElement,
   elements: readonly VirtualDomNode[],
-  eventMap: any,
-  newEventMap?: any,
+  eventMap: EventMap,
+  newEventMap?: EventMap,
   renderElement = VirtualDomElement.render,
 ): void => {
   const max = elements.length - 1
@@ -13,8 +14,9 @@ export const renderInternal = (
   for (let i = max; i >= 0; i--) {
     const element = elements[i]
     const $Element = renderElement(element, eventMap, newEventMap)
-    if (element.childCount > 0) {
-      for (let child = 0; child < element.childCount; child++) {
+    const { childCount = 0 } = element
+    if (childCount > 0) {
+      for (let child = 0; child < childCount; child++) {
         ;($Element as ParentNode).append(stack.pop()!)
       }
     }

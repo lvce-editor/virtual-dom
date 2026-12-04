@@ -1,11 +1,11 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, jest, test } from '@jest/globals'
 import { createFn } from '../src/parts/CreateEventListenerFunction/CreateEventListenerFunction.ts'
 
 const getAddedListener = (
-  addEventListener: any,
+  addEventListener: jest.Spied<HTMLElement['addEventListener']>,
   type: string,
 ): EventListener => {
   const call = addEventListener.mock.calls.find(
@@ -16,10 +16,10 @@ const getAddedListener = (
 }
 
 const createPointerTrack = (): {
-  readonly addEventListener: any
+  readonly addEventListener: jest.Spied<HTMLElement['addEventListener']>
   readonly pointerMove: jest.Mock
   readonly pointerUp: jest.Mock
-  readonly removeEventListener: any
+  readonly removeEventListener: jest.Spied<HTMLElement['removeEventListener']>
   readonly target: HTMLDivElement
 } => {
   const pointerMove = jest.fn()
@@ -44,7 +44,7 @@ const createPointerTrack = (): {
     currentTarget: target,
     pointerId: 7,
     target,
-  })
+  } as unknown as PointerEvent)
 
   return {
     addEventListener,

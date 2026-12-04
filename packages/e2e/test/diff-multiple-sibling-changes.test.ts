@@ -4,7 +4,6 @@ test('diff - multiple sibling changes', async ({ page }) => {
   await page.goto('/diff/multiple-sibling-changes.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

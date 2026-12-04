@@ -4,7 +4,6 @@ test('diff - very deep nested changes', async ({ page }) => {
   await page.goto('/diff/very-deep-nested.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

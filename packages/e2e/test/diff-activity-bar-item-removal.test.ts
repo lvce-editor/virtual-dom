@@ -4,12 +4,10 @@ test('diff - remove and reinsert activity bar item', async ({ page }) => {
   await page.goto('/diff/activity-bar-item-removal.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomActivityBarResult
   })
 

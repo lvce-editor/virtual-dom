@@ -4,7 +4,6 @@ test('diff - quick pick status', async ({ page }) => {
   await page.goto('/diff/quick-pick-status.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

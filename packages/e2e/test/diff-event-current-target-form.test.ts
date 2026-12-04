@@ -6,12 +6,10 @@ test('diff - event.currentTarget supports form submit and nested paths', async (
   await page.goto('/diff/event-current-target-form.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const commands = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestCommands
   })
 

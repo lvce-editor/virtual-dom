@@ -110,10 +110,12 @@ const closeChild = async (child: ChildProcess): Promise<void> => {
       setTimeout(resolve, 10_000, false)
     }),
   ])
-  if (!graceful) {
-    child.kill('SIGKILL')
-    await exited
+  if (graceful) {
+    return
   }
+
+  child.kill('SIGKILL')
+  await exited
 }
 
 const getServerVersion = async (): Promise<string> => {

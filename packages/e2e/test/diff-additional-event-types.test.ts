@@ -24,12 +24,10 @@ test('diff - additional event types attach and detach', async ({ page }) => {
   await page.goto('/diff/additional-event-types.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomAdditionalEventTypesResult
   })
 

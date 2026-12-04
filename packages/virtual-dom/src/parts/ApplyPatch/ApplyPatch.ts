@@ -1,3 +1,4 @@
+import type { EventMap } from '../EventMap/EventMap.ts'
 import type { Patch } from '../Patch/Patch.ts'
 import type { render as RenderElement } from '../VirtualDomElement/VirtualDomElement.ts'
 import * as Instances from '../Instances/Instances.ts'
@@ -136,7 +137,10 @@ const handleMultiNavigation = (
 
 const handleSetReferenceNodeUid = (
   state: ApplyState,
-  patch: any,
+  patch: Extract<
+    Patch,
+    { readonly type: typeof PatchType.SetReferenceNodeUid }
+  >,
   options: ApplyPatchOptions,
 ): boolean => {
   const instance = Instances.get(patch.uid)
@@ -148,8 +152,7 @@ const handleSetReferenceNodeUid = (
   }
   const $NewNode = instance.state.$Viewlet
   options.onRemove?.(state.current)
-  // @ts-ignore
-  state.current.replaceWith($NewNode)
+  ;(state.current as ChildNode).replaceWith($NewNode)
   state.current = $NewNode
   state.hasAppliedMutation = true
   return true
@@ -189,7 +192,7 @@ const handleNavigationPatch = (
 const applyMutationPatch = (
   state: ApplyState,
   patch: Patch,
-  events: Record<string, any>,
+  events: EventMap,
   options: ApplyPatchOptions,
 ): void => {
   switch (patch.type) {
@@ -242,9 +245,11 @@ const applyMutationPatch = (
 export const applyPatch = (
   $Element: Node,
   patches: readonly Patch[],
-  eventMap: Record<string, any> = {},
-  id: any = 0,
-  options: ApplyPatchOptions = {},
+  ...[eventMap = {}, id = 0, options = {}]: readonly [
+    eventMap?: EventMap,
+    id?: string | number,
+    options?: ApplyPatchOptions,
+  ]
 ): void => {
   const events = getEventListenerMap(id) || eventMap
   const state: ApplyState = {

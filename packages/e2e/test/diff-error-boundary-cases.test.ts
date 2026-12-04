@@ -1,19 +1,23 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from '../src/fixtures.ts'
 
-const openCase = async (page: Page, caseName: string): Promise<any> => {
+const openCase = async (
+  page: Page,
+  caseName: string,
+): Promise<typeof globalThis.__virtualDomErrorBoundaryResult> => {
   await page.goto(`/diff/error-boundary-cases.html#${caseName}`)
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
   return page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomErrorBoundaryResult
   })
 }
 
-const expectStableNavigationFailure = (result: any, message: string): void => {
+const expectStableNavigationFailure = (
+  result: typeof globalThis.__virtualDomErrorBoundaryResult,
+  message: string,
+): void => {
   expect(result.html).toBe('<div><span>stable</span></div>')
   expect(result.rootId).toBe('')
   expect(result.errors).toHaveLength(1)

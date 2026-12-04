@@ -1,12 +1,17 @@
+import type { EventHandler } from '../EventMap/EventMap.ts'
+import type { EventMap } from '../EventMap/EventMap.ts'
 import * as GetEventListenerOptions from '../GetEventListenerOptions/GetEventListenerOptions.ts'
 import * as GetWrappedListener from '../GetWrappedListener/GetWrappedListener.ts'
 
 const attachedListeners = new WeakMap<
   Element,
-  Map<string, { listener: EventListener; options: any }>
+  Map<
+    string,
+    { listener: EventListener; options: AddEventListenerOptions | undefined }
+  >
 >()
 
-const getOptions = (fn: any): any => {
+const getOptions = (fn: EventHandler): AddEventListenerOptions | undefined => {
   if (fn.passive === true || fn.passive === false) {
     return {
       passive: fn.passive,
@@ -22,10 +27,10 @@ const getOptions = (fn: any): any => {
 
 export const attachEvent = (
   $Node: Element,
-  eventMap: any,
+  eventMap: EventMap,
   key: string,
   value: string,
-  newEventMap?: any,
+  newEventMap?: EventMap,
 ): void => {
   const keyLower = key.toLowerCase()
   const listenersByEvent = attachedListeners.get($Node) || new Map()
@@ -35,10 +40,12 @@ export const attachEvent = (
   }
   const fn = newEventMap?.[value]
   if (fn) {
-    const options: any = getOptions(fn)
+    const options: AddEventListenerOptions | undefined = getOptions(
+      fn as EventHandler,
+    )
     // TODO support event listener options
-    $Node.addEventListener(keyLower, fn, options)
-    listenersByEvent.set(keyLower, { listener: fn, options })
+    $Node.addEventListener(keyLower, fn as EventHandler, options)
+    listenersByEvent.set(keyLower, { listener: fn as EventHandler, options })
     attachedListeners.set($Node, listenersByEvent)
     return
   }
@@ -47,9 +54,12 @@ export const attachEvent = (
     console.warn('listener not found', value)
     return
   }
-  const options = GetEventListenerOptions.getEventListenerOptions(key, listener)
+  const options = GetEventListenerOptions.getEventListenerOptions(
+    key,
+    listener as EventHandler,
+  )
   const wrapped = GetWrappedListener.getWrappedListener(
-    listener,
+    listener as EventHandler,
     eventMap.returnValue,
   )
   $Node.addEventListener(keyLower, wrapped, options)

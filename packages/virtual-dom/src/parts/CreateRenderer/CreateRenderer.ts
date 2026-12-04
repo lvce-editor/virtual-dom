@@ -1,4 +1,5 @@
 import type { ApplyPatchOptions } from '../ApplyPatch/ApplyPatch.ts'
+import type { EventMap } from '../EventMap/EventMap.ts'
 import type { Patch } from '../Patch/Patch.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as ApplyPatch from '../ApplyPatch/ApplyPatch.ts'
@@ -40,26 +41,26 @@ const validateLimit = (limit: number): number => {
   return limit
 }
 
-/** Experimental: exclusively owns its rendered trees until dispose is called. */
+/**
+Experimental: exclusively owns its rendered trees until dispose is called.
+*/
 export interface Renderer {
   readonly applyPatch: (
     element: Node,
     patches: readonly Patch[],
-    eventMap?: Record<string, any>,
-    id?: any,
+    eventMap?: EventMap,
+    id?: string | number,
   ) => void
   readonly clearCache: () => void
   readonly dispose: (root: HTMLElement) => void
   readonly render: (
     nodes: readonly VirtualDomNode[],
-    eventMap?: any,
-    newEventMap?: any,
+    ...maps: readonly [eventMap?: EventMap, newEventMap?: EventMap]
   ) => HTMLElement
   readonly renderInto: (
     parent: HTMLElement,
     nodes: readonly VirtualDomNode[],
-    eventMap?: any,
-    newEventMap?: any,
+    ...maps: readonly [eventMap?: EventMap, newEventMap?: EventMap]
   ) => void
 }
 
@@ -77,16 +78,18 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
 
   const rememberNode = (node: Node): void => {
     owned.add(node)
-    if (activeRoot) {
-      rootNodes.get(activeRoot)?.add(node)
-      rootByNode.set(node, activeRoot)
+    if (!activeRoot) {
+      return
     }
+
+    rootNodes.get(activeRoot)?.add(node)
+    rootByNode.set(node, activeRoot)
   }
 
   const renderElement = (
     node: VirtualDomNode,
-    eventMap: any,
-    newEventMap?: any,
+    eventMap: EventMap,
+    newEventMap?: EventMap,
   ): Node => {
     if (node.type === VirtualDomElements.Reference) {
       return VirtualDomElement.render(node, eventMap, newEventMap)
@@ -94,7 +97,7 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
     let result: Node
     if (node.type === VirtualDomElements.Text) {
       const text = texts.pop() || document.createTextNode('')
-      text.data = node.text
+      text.data = node.text as string
       result = text
     } else {
       const tag = ElementTagMap.getElementTag(node.type)
@@ -178,8 +181,10 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
 
   const render = (
     nodes: readonly VirtualDomNode[],
-    eventMap = {},
-    newEventMap = {},
+    ...[eventMap = {}, newEventMap = {}]: readonly [
+      eventMap?: EventMap,
+      newEventMap?: EventMap,
+    ]
   ): HTMLElement => {
     const root = document.createElement('div')
     rootNodes.set(root, new Set())
@@ -201,8 +206,10 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
   const renderInto = (
     parent: HTMLElement,
     nodes: readonly VirtualDomNode[],
-    eventMap = {},
-    newEventMap = {},
+    ...[eventMap = {}, newEventMap = {}]: readonly [
+      eventMap?: EventMap,
+      newEventMap?: EventMap,
+    ]
   ): void => {
     dispose(parent)
     const root = render(nodes, eventMap, newEventMap)
@@ -226,7 +233,7 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
     element: Node,
     patches: readonly Patch[],
     eventMap = {},
-    id: any = 0,
+    id: string | number = 0,
   ): void => {
     const root = getRoot(element)
     activeRoot = root

@@ -4,12 +4,10 @@ test('diff - cleans up tracked pointer listeners', async ({ page }) => {
   await page.goto('/diff/pointer-tracking-lifecycle.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomPointerTrackingLifecycleResult
   })
 

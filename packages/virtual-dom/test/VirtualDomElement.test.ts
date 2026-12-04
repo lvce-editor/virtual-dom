@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, jest, test } from '@jest/globals'
 import * as Instances from '../src/parts/Instances/Instances.ts'
 import * as VirtualDomElement from '../src/parts/VirtualDomElement/VirtualDomElement.ts'
@@ -24,10 +24,8 @@ test('render - creates DOM element with props', () => {
   }
   const result = VirtualDomElement.render(element, {})
   expect(result).toBeInstanceOf(HTMLDivElement)
-  // @ts-ignore
-  expect(result.className).toBe('test-class')
-  // @ts-ignore
-  expect(result.id).toBe('test-id')
+  expect((result as HTMLDivElement).className).toBe('test-class')
+  expect((result as HTMLDivElement).id).toBe('test-id')
 })
 
 test('render - creates input element with type', () => {
@@ -38,10 +36,8 @@ test('render - creates input element with type', () => {
   }
   const result = VirtualDomElement.render(element, {})
   expect(result).toBeInstanceOf(HTMLInputElement)
-  // @ts-ignore
-  expect(result.type).toBe('checkbox')
-  // @ts-ignore
-  expect(result.checked).toBe(true)
+  expect((result as HTMLInputElement).type).toBe('checkbox')
+  expect((result as HTMLInputElement).checked).toBe(true)
 })
 
 test.each([
@@ -88,8 +84,7 @@ test('render - creates element with event listeners', () => {
   }
   const result = VirtualDomElement.render(element, eventMap)
   expect(result).toBeInstanceOf(HTMLButtonElement)
-  // @ts-ignore
-  result.click()
+  ;(result as HTMLButtonElement).click()
   expect(mockHandler).toHaveBeenCalled()
 })
 

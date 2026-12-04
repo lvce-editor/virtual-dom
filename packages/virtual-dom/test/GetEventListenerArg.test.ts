@@ -1,6 +1,6 @@
 /**
- * @jest-environment jsdom
- */
+@jest-environment jsdom
+*/
 import { expect, test } from '@jest/globals'
 import { acquire, addItems } from '../src/parts/DropData/DropData.ts'
 import { getFileHandles } from '../src/parts/FileHandles/FileHandles.ts'
@@ -32,7 +32,7 @@ test('getEventListenerArg - event.dropId retains ordered drop data', async () =>
     type: 'drop',
   }
 
-  const dropId = getEventListenerArg('event.dropId', event)
+  const dropId = getEventListenerArg('event.dropId', event) as number
   resolveString?.('hello')
   const items = acquire(dropId)
 
@@ -59,8 +59,8 @@ test('getEventListenerArg - event.dropId retains ordered drop data', async () =>
 
 test('getEventListenerArg - event.dropId is unique and one-shot', () => {
   const event = { dataTransfer: { items: [] }, type: 'drop' }
-  const first = getEventListenerArg('event.dropId', event)
-  const second = getEventListenerArg('event.dropId', event)
+  const first = getEventListenerArg('event.dropId', event) as number
+  const second = getEventListenerArg('event.dropId', event) as number
 
   expect(first).not.toBe(second)
   expect(acquire(first)).toEqual([])
@@ -156,7 +156,10 @@ test('getEventListenerArg - clipboard data ids retain native files', async () =>
     },
   }
 
-  const ids = getEventListenerArg('event.clipboardData.files2', event)
+  const ids = getEventListenerArg(
+    'event.clipboardData.files2',
+    event,
+  ) as readonly number[]
 
   await expect(getFileHandles(ids)).resolves.toEqual([
     { kind: 'file-legacy', type: 'text/plain', value: file },
@@ -179,7 +182,10 @@ test('getEventListenerArg - clipboard files fall back when file system handle is
     },
   }
 
-  const ids = getEventListenerArg('event.clipboardData.files2', event)
+  const ids = getEventListenerArg(
+    'event.clipboardData.files2',
+    event,
+  ) as readonly number[]
 
   await expect(getFileHandles(ids)).resolves.toEqual([
     { kind: 'file-legacy', type: 'image/png', value: file },

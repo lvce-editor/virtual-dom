@@ -82,12 +82,10 @@ class FlatTreeDiff {
     this.oldIndex++
     this.newIndex++
     const childPatches: Patch[] = []
-    if (oldNode.childCount > 0 || newNode.childCount > 0) {
-      this.diffChildren(
-        oldNode.childCount || 0,
-        newNode.childCount || 0,
-        childPatches,
-      )
+    const oldChildCount = oldNode.childCount || 0
+    const newChildCount = newNode.childCount || 0
+    if (oldChildCount > 0 || newChildCount > 0) {
+      this.diffChildren(oldChildCount, newChildCount, childPatches)
     }
     if (nodePatches.length === 0 && childPatches.length === 0) {
       return currentChildIndex

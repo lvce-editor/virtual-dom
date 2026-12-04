@@ -500,25 +500,29 @@ const analyzeProfile = (
 
   for (let index = 0; index < length; index++) {
     const delta = profile.timeDeltas[index]
-    if (delta >= 0) {
-      const analysis = analyzeSample({
-        contextName,
-        delta,
-        hotspots,
-        leafId: profile.samples[index],
-        nodes,
-        parents,
-      })
-      if (analysis.processed) {
-        sampleCount++
-        totalMicroseconds += delta
-        if (analysis.virtualDomInclusive) {
-          virtualDomInclusiveMicroseconds += delta
-        }
-        if (analysis.virtualDomSelf) {
-          virtualDomSelfMicroseconds += delta
-        }
-      }
+    const isValidDelta = delta >= 0
+    if (!isValidDelta) {
+      continue
+    }
+    const analysis = analyzeSample({
+      contextName,
+      delta,
+      hotspots,
+      leafId: profile.samples[index],
+      nodes,
+      parents,
+    })
+    if (!analysis.processed) {
+      continue
+    }
+
+    sampleCount++
+    totalMicroseconds += delta
+    if (analysis.virtualDomInclusive) {
+      virtualDomInclusiveMicroseconds += delta
+    }
+    if (analysis.virtualDomSelf) {
+      virtualDomSelfMicroseconds += delta
     }
   }
 

@@ -1,11 +1,13 @@
 {
   "compilerOptions": {
-    "lib": ["esnext", "DOM", "DOM.Iterable"],
+    "noFallthroughCasesInSwitch": true,
+    "libReplacement": false,
+    "lib": ["esnext", "dom", "dom.iterable"],
     "checkJs": true,
     "target": "esnext",
     "types": ["node"],
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "noEmit": true,
     "declaration": true,
     "allowSyntheticDefaultImports": true,

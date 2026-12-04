@@ -1,3 +1,5 @@
+import type { EventMap } from '../EventMap/EventMap.ts'
+import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as ClearNode from '../ClearNode/ClearNode.ts'
 import * as RenderInternal from '../RenderInternal/RenderInternal.ts'
 
@@ -8,8 +10,7 @@ export const renderInto = ($Parent, dom, eventMap = {}): void => {
 
 export const renderIncremental = ($Parent, dom): void => {
   if ($Parent.textContent === '') {
-    // @ts-expect-error
-    renderInternal($Parent, dom)
+    RenderInternal.renderInternal($Parent, dom, {})
     return
   }
   // TODO
@@ -29,14 +30,16 @@ export const renderIncremental = ($Parent, dom): void => {
 }
 
 /**
- *
- * @param {any[]} elements
- * @returns
- */
+
+@param {readonly VirtualDomNode[]} elements
+@returns
+*/
 export const render = (
-  elements,
-  eventMap = {},
-  newEventMap = {},
+  elements: readonly VirtualDomNode[],
+  ...[eventMap = {}, newEventMap = {}]: readonly [
+    eventMap?: EventMap,
+    newEventMap?: EventMap,
+  ]
 ): HTMLElement => {
   const $Root = document.createElement('div')
   RenderInternal.renderInternal($Root, elements, eventMap, newEventMap)

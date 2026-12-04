@@ -4,7 +4,6 @@ test('diff - table sections, columns, and cell spans', async ({ page }) => {
   await page.goto('/diff/table-sections.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
@@ -35,7 +34,7 @@ test('diff - table sections, columns, and cell spans', async ({ page }) => {
   await expect(rows).toHaveCount(3)
   const firstRowCells = rows.nth(0).locator('td')
   await expect(firstRowCells).toHaveText(['virtual-dom', '120'])
-  const spanningCell = rows.nth(1).locator('td').first()
+  const spanningCell = rows.nth(1).locator('td').nth(0)
   await expect(spanningCell).toHaveAttribute('rowspan', '2')
   const lastRow = rows.nth(2)
   await expect(lastRow).toHaveText('browser coverage')

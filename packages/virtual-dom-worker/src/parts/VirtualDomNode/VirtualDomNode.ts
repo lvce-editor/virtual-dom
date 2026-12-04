@@ -1,4 +1,5 @@
 export interface VirtualDomNode {
-  readonly [key: string]: any
+  readonly childCount?: number
+  readonly [key: string]: unknown
   readonly type: number
 }

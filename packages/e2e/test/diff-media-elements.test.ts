@@ -4,12 +4,10 @@ test('diff - audio and video reflected properties', async ({ page }) => {
   await page.goto('/diff/media-elements.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomMediaElementsResult
   })
 

@@ -4,7 +4,6 @@ test.skip('renders virtual dom into root element', async ({ page }) => {
   await page.goto('/index/')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomTestComplete === true
   })
 

@@ -21,12 +21,11 @@ test('diff - sibling overrun does not navigate out of range while appending chil
   await page.goto('/diff/sibling-overrun.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const container = page.locator('#diff-container')
-  const firstChild = container.locator('div').first()
+  const firstChild = container.locator('div').nth(0)
   await expect(firstChild).toHaveText('ab')
 
   expect(siblingErrors).toHaveLength(0)

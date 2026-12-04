@@ -4,7 +4,6 @@ test('broad attribute and prop e2e coverage', async ({ page }) => {
   await page.goto('/diff/attribute-prop-broad.html')
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomBroadAttributePropResult
   })
 

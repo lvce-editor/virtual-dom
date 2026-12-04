@@ -4,12 +4,10 @@ test('broad event e2e coverage', async ({ page }) => {
   await page.goto('/diff/event-coverage-broad.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.__virtualDomBroadEventCoverageResult
   })
 

@@ -4,7 +4,6 @@ test('diff - link element changes', async ({ page }) => {
   await page.goto('/diff/link-element.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

@@ -24,8 +24,10 @@ export interface Sequence {
 
 export const element = (
   tag: string,
-  children: readonly (Tree | string)[] = [],
-  props: Tree['props'] = {},
+  ...[children = [], props = {}]: readonly [
+    children?: readonly (Tree | string)[],
+    props?: Tree['props'],
+  ]
 ): Tree => ({ tag, children, props })
 
 export const runSequence = async (
@@ -36,7 +38,6 @@ export const runSequence = async (
   await page.goto('/diff/edge-case-sequences.html')
 
   return page.evaluate((scenario) => {
-    // @ts-ignore
     return globalThis.runEdgeCaseSequence(scenario)
   }, sequence)
 }

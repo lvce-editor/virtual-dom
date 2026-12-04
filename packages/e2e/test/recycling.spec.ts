@@ -6,7 +6,6 @@ test('recycles disposed nodes without stale attributes or listeners', async ({
   await page.goto('/recycling/')
   await expect(page.getByText('New text')).toBeVisible()
   const result = await page.evaluate(() => {
-    // @ts-ignore
     return globalThis.recyclingResult
   })
   expect(result).toEqual({

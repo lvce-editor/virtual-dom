@@ -228,16 +228,17 @@ export const getRendererCommandSummary = (
     ) {
       emptyPatches++
     }
-    if (
-      (method === 'Viewlet.setCss' || method === 'Css.addCssStyleSheet') &&
-      typeof command[2] === 'string'
-    ) {
-      const key = getStyleSheetKey(command[1])
-      if (styleSheets.get(key) === command[2]) {
-        duplicateCss++
-      }
-      styleSheets.set(key, command[2])
+    const isStyleSheet =
+      typeof command[2] === 'string' &&
+      (method === 'Viewlet.setCss' || method === 'Css.addCssStyleSheet')
+    if (!isStyleSheet) {
+      continue
     }
+    const key = getStyleSheetKey(command[1])
+    if (styleSheets.get(key) === command[2]) {
+      duplicateCss++
+    }
+    styleSheets.set(key, command[2])
   }
   return {
     count: commands.length,

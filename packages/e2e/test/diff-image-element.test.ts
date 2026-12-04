@@ -10,7 +10,6 @@ test('diff - image element changes', async ({ page }) => {
   await page.goto('/diff/image-element.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 

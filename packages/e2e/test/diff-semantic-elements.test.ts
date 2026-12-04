@@ -4,7 +4,6 @@ test('diff - semantic elements and reflected properties', async ({ page }) => {
   await page.goto('/diff/semantic-elements.html')
 
   await page.waitForFunction(() => {
-    // @ts-ignore
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
