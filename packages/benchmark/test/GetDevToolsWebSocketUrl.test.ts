@@ -18,6 +18,8 @@ const writeEndpointLater = async (
   filePath: string,
   content: string,
 ): Promise<void> => {
+  // Simulate Chromium writing the real profile file after the first read.
+  // eslint-disable-next-line unit-test/no-real-timers
   await setTimeout(100)
   await writeFile(filePath, content)
 }

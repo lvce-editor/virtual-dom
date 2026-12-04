@@ -7,6 +7,11 @@ export default defineConfig([
   ...config.recommendedTsconfig,
   ...config.recommendedActions,
   {
+    // Benchmark tests measure the serialized renderer protocol.
+    files: ['packages/benchmark/test/RendererMessages.test.ts'],
+    rules: { 'rpc/no-manual-json-rpc-messages': 'off' },
+  },
+  {
     rules: {
       '@typescript-eslint/prefer-readonly-parameter-types': 'off',
       '@typescript-eslint/unbound-method': 'off',
