@@ -14,15 +14,11 @@ jobs:
           [
             ubuntu-24.04,
             ubuntu-24.04-arm,
-            macos-14,
+            macos-15,
             windows-2025,
             windows-11-arm,
           ]
-        include:
-          # Keep the existing required-check name while using supported WebKit.
-          - os: macos-14
-            runner: macos-15
-    runs-on: ${{ matrix.runner || matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
