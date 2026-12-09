@@ -132,6 +132,12 @@ test('data attributes - sets dataset values', () => {
   expect($Element.dataset.testid).toBe('test-123')
 })
 
+test('data attributes - sets multi-word data attributes', () => {
+  const $Element = document.createElement('div')
+  VirtualDomElementProp.setProp($Element, 'data-build-status', 'success', {})
+  expect($Element.dataset.buildStatus).toBe('success')
+})
+
 test('default behavior - sets property directly', () => {
   const $Element = document.createElement('div')
   VirtualDomElementProp.setProp($Element, 'title', 'Test Title', {})

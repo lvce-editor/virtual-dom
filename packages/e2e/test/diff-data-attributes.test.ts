@@ -13,4 +13,5 @@ test('diff - data attributes changes', async ({ page }) => {
   await expect(span).toHaveAttribute('data-testid', 'test-span')
   await expect(span).toHaveAttribute('data-value', '123')
   await expect(span).toHaveAttribute('data-status', 'active')
+  await expect(span).toHaveAttribute('data-build-status', 'success')
 })

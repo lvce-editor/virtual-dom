@@ -256,7 +256,8 @@ const setHtmlProp = (
   }
 
   if (key.startsWith('data-')) {
-    $Element.dataset[key.slice('data-'.length)] = value as string
+    // dataset rejects multi-word keys such as 'build-status'; the attribute name is always valid.
+    $Element.setAttribute(key, String(value))
     return
   }
 
