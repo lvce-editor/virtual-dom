@@ -138,6 +138,12 @@ test('data attributes - sets multi-word data attributes', () => {
   expect($Element.dataset.buildStatus).toBe('success')
 })
 
+test('data attributes - keeps camel-cased dataset keys', () => {
+  const $Element = document.createElement('div')
+  VirtualDomElementProp.setProp($Element, 'data-groupIndex', '7', {})
+  expect($Element.dataset.groupIndex).toBe('7')
+})
+
 test('default behavior - sets property directly', () => {
   const $Element = document.createElement('div')
   VirtualDomElementProp.setProp($Element, 'title', 'Test Title', {})
