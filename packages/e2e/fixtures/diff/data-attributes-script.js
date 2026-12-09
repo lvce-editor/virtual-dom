@@ -35,6 +35,7 @@ const updatedDom = [
     'data-testid': 'test-span',
     'data-value': '123',
     'data-status': 'active',
+    'data-build-status': 'success',
     childCount: 1,
   },
   {

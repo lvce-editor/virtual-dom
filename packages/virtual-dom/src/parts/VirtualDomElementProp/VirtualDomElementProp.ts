@@ -179,6 +179,14 @@ const setSvgProp = (
   $Element.setAttribute(attributeName, String(value))
 }
 
+// dataset rejects '-' followed by a lowercase letter (for example 'build-status');
+// camel-casing those segments targets the same data-build-status attribute.
+const getDatasetKey = (key: string): string => {
+  return key
+    .slice('data-'.length)
+    .replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
+}
+
 const setHtmlProp = (
   $Element: HTMLElement,
   key: string,
@@ -256,7 +264,7 @@ const setHtmlProp = (
   }
 
   if (key.startsWith('data-')) {
-    $Element.dataset[key.slice('data-'.length)] = value as string
+    $Element.dataset[getDatasetKey(key)] = value as string
     return
   }
 
