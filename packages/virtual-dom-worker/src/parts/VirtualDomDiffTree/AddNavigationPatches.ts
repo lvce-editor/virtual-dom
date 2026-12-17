@@ -1,12 +1,7 @@
 import type { Patch } from '../Patch/Patch.ts'
 import * as PatchType from '../PatchType/PatchType.ts'
 
-export const addNavigationPatches = (
-  patches: Patch[],
-  path: number[],
-  currentIndex: number,
-  currentPath: number[] = [],
-): void => {
+export const addNavigationPatches = (patches: Patch[], path: number[], currentIndex: number, currentPath: number[] = []): void => {
   // Only add navigation if we're not at the root
   if (currentIndex === 0 && path.length === 0) {
     return
@@ -20,10 +15,7 @@ export const addNavigationPatches = (
   const targetPath = [...path]
 
   // If we're already at the target path, don't add navigation
-  if (
-    currentPath.length === targetPath.length &&
-    currentPath.every((val, idx) => val === targetPath[idx])
-  ) {
+  if (currentPath.length === targetPath.length && currentPath.every((val, idx) => val === targetPath[idx])) {
     // Only add sibling navigation if needed
     if (currentIndex > 0) {
       patches.push({

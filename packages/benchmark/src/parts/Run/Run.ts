@@ -71,8 +71,7 @@ const scenarios: readonly Scenario[] = [
   {
     id: 'set-props-10k',
     name: 'Set props on 10,000 elements',
-    description:
-      'Apply representative virtual DOM properties to pre-created elements.',
+    description: 'Apply representative virtual DOM properties to pre-created elements.',
   },
   {
     id: 'create-elements-10k',
@@ -161,7 +160,9 @@ const runBenchmark = async ({
       process.stdout.write(`Run ${repeat}: benchmarking ${scenario.name}... `)
       await page.goto(serverUrl, { waitUntil: 'networkidle' })
       await page.waitForFunction(() => {
-        return typeof globalThis.virtualDomBenchmark?.run === 'function'
+        // The benchmark global is only defined once the page script has loaded.
+        const { virtualDomBenchmark } = globalThis as { virtualDomBenchmark?: typeof globalThis.virtualDomBenchmark }
+        return typeof virtualDomBenchmark?.run === 'function'
       })
 
       for (let index = 0; index < warmupIterations; index++) {
@@ -251,7 +252,7 @@ const main = async (): Promise<void> => {
 
     const commit = await getGitValue(['rev-parse', 'HEAD'])
     const branch = await getGitValue(['rev-parse', '--abbrev-ref', 'HEAD'])
-    const cpu = cpus()[0]
+    const cpu = cpus().at(0)
     const report = {
       schemaVersion: 2,
       title: 'LVCE Virtual DOM benchmark',
@@ -282,13 +283,8 @@ const main = async (): Promise<void> => {
     await rm(outputRoot, { force: true, recursive: true })
     await mkdir(outputRoot, { recursive: true })
     await cp(reportRoot, outputRoot, { recursive: true })
-    await writeFile(
-      new URL('benchmark-results.json', outputRoot),
-      `${JSON.stringify(report, null, 2)}\n`,
-    )
-    process.stdout.write(
-      `Static report written to ${fileURLToPath(outputRoot)}\n`,
-    )
+    await writeFile(new URL('benchmark-results.json', outputRoot), `${JSON.stringify(report, null, 2)}\n`)
+    process.stdout.write(`Static report written to ${fileURLToPath(outputRoot)}\n`)
   } finally {
     await server.close()
   }

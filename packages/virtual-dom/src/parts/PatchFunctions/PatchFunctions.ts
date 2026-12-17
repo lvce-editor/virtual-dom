@@ -17,15 +17,7 @@ const propertyToAttribute: Record<string, string> = {
 }
 
 // Style properties that need to be set on element.style
-const styleProperties = new Set([
-  'width',
-  'height',
-  'top',
-  'left',
-  'marginTop',
-  'paddingLeft',
-  'paddingRight',
-])
+const styleProperties = new Set(['width', 'height', 'top', 'left', 'marginTop', 'paddingLeft', 'paddingRight'])
 
 export const removeAttribute = ($Element: HTMLElement, key: string): void => {
   // Handle style properties
@@ -43,25 +35,14 @@ export const setText = ($Element: Text, value: string): void => {
 }
 
 export const removeChild = ($Element: HTMLElement, index: number): void => {
-  const $Child = $Element.childNodes[index]
+  const $Child = $Element.childNodes[index] as ChildNode | undefined
   if ($Child) {
     $Child.remove()
   }
 }
 
-export const add = (
-  $Element: HTMLElement,
-  nodes: readonly VirtualDomNode[],
-  eventMap: EventMap = {},
-  renderElement?: typeof RenderElement,
-): void => {
-  RenderInternal.renderInternal(
-    $Element,
-    nodes,
-    eventMap,
-    eventMap,
-    renderElement,
-  )
+export const add = ($Element: HTMLElement, nodes: readonly VirtualDomNode[], eventMap: EventMap = {}, renderElement?: typeof RenderElement): void => {
+  RenderInternal.renderInternal($Element, nodes, eventMap, eventMap, renderElement)
 }
 
 export const replace = (

@@ -40,7 +40,7 @@ test('rememberFocus - restores event handling when rendering throws', () => {
   const $Viewlet = document.createElement('div')
 
   try {
-    expect(() => rememberFocus($Viewlet, [], {}, 1)).toThrow()
+    expect(() => rememberFocus($Viewlet, [], {}, 1)).toThrow('Object.defineProperty called on non-object')
     expect(EventState.enabled()).toBe(false)
   } finally {
     EventState.stopIgnore()
@@ -81,15 +81,11 @@ test('rememberFocus - updates attributes on the preserved focused element', () =
   ]
 
   const $NewViewlet = rememberFocus($Viewlet, dom, {}, 1)
-  const $NewToggle = $NewViewlet.querySelector<HTMLButtonElement>(
-    '[name="ToggleReplace"]',
-  )
+  const $NewToggle = $NewViewlet.querySelector<HTMLButtonElement>('[name="ToggleReplace"]')
 
   expect($NewToggle).toBe($Toggle)
   expect(document.activeElement).toBe($Toggle)
-  expect($NewToggle?.className).toBe(
-    'SearchFieldButton SearchFieldButtonChecked',
-  )
+  expect($NewToggle?.className).toBe('SearchFieldButton SearchFieldButtonChecked')
   expect($NewToggle?.getAttribute('aria-expanded')).toBe('true')
   expect($NewToggle?.dataset.stale).toBeUndefined()
   expect($NewToggle?.title).toBe('Toggle Replace')
@@ -159,9 +155,7 @@ test('rememberFocus - uses the new value when a readonly input becomes editable'
   ]
 
   const $NewViewlet = rememberFocus($Viewlet, dom, {}, 1)
-  const $NewInput = $NewViewlet.querySelector<HTMLInputElement>(
-    '[name="secret-value"]',
-  )
+  const $NewInput = $NewViewlet.querySelector<HTMLInputElement>('[name="secret-value"]')
 
   expect($NewInput?.readOnly).toBe(false)
   expect($NewInput?.value).toBe('plain-text-secret')
@@ -198,9 +192,7 @@ test('rememberFocus - uses the new value when an editable input becomes readonly
   ]
 
   const $NewViewlet = rememberFocus($Viewlet, dom, {}, 1)
-  const $NewInput = $NewViewlet.querySelector<HTMLInputElement>(
-    '[name="secret-value"]',
-  )
+  const $NewInput = $NewViewlet.querySelector<HTMLInputElement>('[name="secret-value"]')
 
   expect($NewInput?.readOnly).toBe(true)
   expect($NewInput?.value).toBe('masked')
@@ -223,12 +215,7 @@ test('rememberFocus - retains a focused input in a temporarily hidden referenced
   input.setSelectionRange(2, 7)
   Instances.set(43, { state: { $Viewlet: editor } })
 
-  const hidden = rememberFocus(
-    workbench,
-    [{ type: VirtualDomElements.Div, childCount: 0 }],
-    {},
-    1,
-  )
+  const hidden = rememberFocus(workbench, [{ type: VirtualDomElements.Div, childCount: 0 }], {}, 1)
 
   expect(editor.contains(input)).toBe(true)
   const restored = rememberFocus(

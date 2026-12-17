@@ -17,12 +17,9 @@ test.each([
     expected: [{ type: PatchType.SetText, value: 'hello' }],
   },
   { before: 'hello', after: 'hello', expected: [] },
-] as const)(
-  'diff - text node from "$before" to "$after"',
-  ({ before, after, expected }) => {
-    expect(diff([text(before)], [text(after)])).toEqual(expected)
-  },
-)
+] as const)('diff - text node from "$before" to "$after"', ({ before, after, expected }) => {
+  expect(diff([text(before)], [text(after)])).toEqual(expected)
+})
 
 test('diff - attribute changed 1', () => {
   const oldNodes = [
@@ -748,14 +745,7 @@ test('diff - deep nested structure', () => {
   const patches = diff(oldNodes, newNodes)
   expect(patches).toEqual([
     {
-      navigations: [
-        PatchType.NavigateChild,
-        0,
-        PatchType.NavigateChild,
-        0,
-        PatchType.NavigateChild,
-        0,
-      ],
+      navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
     },
     {
@@ -1930,14 +1920,7 @@ test('large diff', () => {
   const patches = diff(oldNodes, newNodes)
   expect(patches).toEqual([
     {
-      navigations: [
-        PatchType.NavigateChild,
-        0,
-        PatchType.NavigateChild,
-        0,
-        PatchType.NavigateChild,
-        0,
-      ],
+      navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
     },
     {

@@ -46,9 +46,7 @@ const createDom = (version) => {
       type: VirtualDomElements.Iframe,
       id: 'additional-iframe',
       title: isAfter ? 'Updated preview' : 'Preview',
-      srcdoc: isAfter
-        ? '<p id="frame-content">after</p>'
-        : '<p id="frame-content">before</p>',
+      srcdoc: isAfter ? '<p id="frame-content">after</p>' : '<p id="frame-content">before</p>',
       childCount: 0,
     },
   ]

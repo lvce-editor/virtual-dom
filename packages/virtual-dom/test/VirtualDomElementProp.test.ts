@@ -26,12 +26,7 @@ test('string style properties - uses raw value', () => {
 
 test('translate - sets translate style', () => {
   const $Element = document.createElement('div')
-  VirtualDomElementProp.setProp(
-    $Element,
-    'translate',
-    'transform(10px, 20px)',
-    {},
-  )
+  VirtualDomElementProp.setProp($Element, 'translate', 'transform(10px, 20px)', {})
   expect($Element.style.translate).toBe('transform(10px, 20px)')
 })
 
@@ -63,35 +58,20 @@ test('width/height - handles non-image elements', () => {
 
 test('style property - parses style string', () => {
   const $Element = document.createElement('div')
-  VirtualDomElementProp.setProp(
-    $Element,
-    'style',
-    'color: red; font-size: 14px',
-    {},
-  )
+  VirtualDomElementProp.setProp($Element, 'style', 'color: red; font-size: 14px', {})
   expect($Element.style.color).toBe('red')
   expect($Element.style.fontSize).toBe('14px')
 })
 
 test('aria attributes - sets and removes attributes', () => {
   const $Element = document.createElement('div')
-  VirtualDomElementProp.setProp(
-    $Element,
-    'ariaActivedescendant',
-    'active-id',
-    {},
-  )
+  VirtualDomElementProp.setProp($Element, 'ariaActivedescendant', 'active-id', {})
   expect($Element.getAttribute('aria-activedescendant')).toBe('active-id')
 
   VirtualDomElementProp.setProp($Element, 'ariaControls', 'controls-id', {})
   expect($Element.getAttribute('aria-controls')).toBe('controls-id')
 
-  VirtualDomElementProp.setProp(
-    $Element,
-    'ariaDescribedBy',
-    'description-id',
-    {},
-  )
+  VirtualDomElementProp.setProp($Element, 'ariaDescribedBy', 'description-id', {})
   expect($Element.getAttribute('aria-describedby')).toBe('description-id')
 
   VirtualDomElementProp.setProp($Element, 'ariaInvalid', 'true', {})
@@ -174,39 +154,13 @@ test('media event properties attach event listeners', () => {
 
   VirtualDomElementProp.setProp($Element, 'onError', 'handleError', eventMap)
   VirtualDomElementProp.setProp($Element, 'onLoad', 'handleLoad', eventMap)
-  VirtualDomElementProp.setProp(
-    $Element,
-    'onLoadedData',
-    'handleLoadedData',
-    eventMap,
-  )
-  VirtualDomElementProp.setProp(
-    $Element,
-    'onTimeUpdate',
-    'handleTimeUpdate',
-    eventMap,
-  )
+  VirtualDomElementProp.setProp($Element, 'onLoadedData', 'handleLoadedData', eventMap)
+  VirtualDomElementProp.setProp($Element, 'onTimeUpdate', 'handleTimeUpdate', eventMap)
 
-  expect($Element.addEventListener).toHaveBeenCalledWith(
-    'error',
-    expect.any(Function),
-    undefined,
-  )
-  expect($Element.addEventListener).toHaveBeenCalledWith(
-    'load',
-    expect.any(Function),
-    undefined,
-  )
-  expect($Element.addEventListener).toHaveBeenCalledWith(
-    'loadeddata',
-    expect.any(Function),
-    undefined,
-  )
-  expect($Element.addEventListener).toHaveBeenCalledWith(
-    'timeupdate',
-    expect.any(Function),
-    undefined,
-  )
+  expect($Element.addEventListener).toHaveBeenCalledWith('error', expect.any(Function), undefined)
+  expect($Element.addEventListener).toHaveBeenCalledWith('load', expect.any(Function), undefined)
+  expect($Element.addEventListener).toHaveBeenCalledWith('loadeddata', expect.any(Function), undefined)
+  expect($Element.addEventListener).toHaveBeenCalledWith('timeupdate', expect.any(Function), undefined)
 })
 
 test('paste event property attaches a paste listener', () => {
@@ -218,27 +172,20 @@ test('paste event property attaches a paste listener', () => {
 
   VirtualDomElementProp.setProp($Element, 'onPaste', 'handlePaste', eventMap)
 
-  expect($Element.addEventListener).toHaveBeenCalledWith(
-    'paste',
-    expect.any(Function),
-    undefined,
-  )
+  expect($Element.addEventListener).toHaveBeenCalledWith('paste', expect.any(Function), undefined)
 })
 
-test.each(['input', 'textarea'])(
-  'autocorrect - sets and removes on/off attributes on %s',
-  (tagName) => {
-    const $Element = document.createElement(tagName)
-    VirtualDomElementProp.setProp($Element, 'autocorrect', 'off', {})
-    expect($Element.getAttribute('autocorrect')).toBe('off')
+test.each(['input', 'textarea'])('autocorrect - sets and removes on/off attributes on %s', (tagName) => {
+  const $Element = document.createElement(tagName)
+  VirtualDomElementProp.setProp($Element, 'autocorrect', 'off', {})
+  expect($Element.getAttribute('autocorrect')).toBe('off')
 
-    VirtualDomElementProp.setProp($Element, 'autocorrect', 'on', {})
-    expect($Element.getAttribute('autocorrect')).toBe('on')
+  VirtualDomElementProp.setProp($Element, 'autocorrect', 'on', {})
+  expect($Element.getAttribute('autocorrect')).toBe('on')
 
-    VirtualDomElementProp.removeProp($Element, 'autocorrect')
-    expect($Element.hasAttribute('autocorrect')).toBe(false)
-  },
-)
+  VirtualDomElementProp.removeProp($Element, 'autocorrect')
+  expect($Element.hasAttribute('autocorrect')).toBe(false)
+})
 
 test('playsInline - clears the property when it is not reflected', () => {
   const $Element = document.createElement('video')
@@ -278,30 +225,27 @@ test('canvas dimensions update attributes without using the transferred canvas I
   expect(canvas.getAttribute('height')).toBe('300')
 })
 
-test.each(['compositionstart', 'compositionupdate', 'compositionend'])(
-  '%s attaches, replaces and removes composition listeners',
-  (type) => {
-    const element = document.createElement('textarea')
-    const first: string[] = []
-    const second: string[] = []
-    const key = `onComposition${type.slice('composition'.length).replace(/^./, (letter) => letter.toUpperCase())}`
-    const eventMap = {
-      first: (event: CompositionEvent): void => {
-        first.push(event.data)
-      },
-      second: (event: CompositionEvent): void => {
-        second.push(event.data)
-      },
-    }
-    VirtualDomElementProp.setProp(element, key, 'first', eventMap)
-    element.dispatchEvent(new CompositionEvent(type, { data: '字' }))
-    expect(first).toEqual(['字'])
-    VirtualDomElementProp.setProp(element, key, 'second', eventMap)
-    element.dispatchEvent(new CompositionEvent(type, { data: '語' }))
-    expect(first).toEqual(['字'])
-    expect(second).toEqual(['語'])
-    VirtualDomElementProp.removeProp(element, key)
-    element.dispatchEvent(new CompositionEvent(type, { data: '文' }))
-    expect(second).toEqual(['語'])
-  },
-)
+test.each(['compositionstart', 'compositionupdate', 'compositionend'])('%s attaches, replaces and removes composition listeners', (type) => {
+  const element = document.createElement('textarea')
+  const first: string[] = []
+  const second: string[] = []
+  const key = `onComposition${type.slice('composition'.length).replace(/^./, (letter) => letter.toUpperCase())}`
+  const eventMap = {
+    first: (event: CompositionEvent): void => {
+      first.push(event.data)
+    },
+    second: (event: CompositionEvent): void => {
+      second.push(event.data)
+    },
+  }
+  VirtualDomElementProp.setProp(element, key, 'first', eventMap)
+  element.dispatchEvent(new CompositionEvent(type, { data: '字' }))
+  expect(first).toEqual(['字'])
+  VirtualDomElementProp.setProp(element, key, 'second', eventMap)
+  element.dispatchEvent(new CompositionEvent(type, { data: '語' }))
+  expect(first).toEqual(['字'])
+  expect(second).toEqual(['語'])
+  VirtualDomElementProp.removeProp(element, key)
+  element.dispatchEvent(new CompositionEvent(type, { data: '文' }))
+  expect(second).toEqual(['語'])
+})

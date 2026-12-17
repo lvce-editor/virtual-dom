@@ -1,9 +1,7 @@
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import type { VirtualDomTreeNode } from '../VirtualDomTree/VirtualDomTree.ts'
 
-export const treeToArray = (
-  node: VirtualDomTreeNode,
-): readonly VirtualDomNode[] => {
+export const treeToArray = (node: VirtualDomTreeNode): readonly VirtualDomNode[] => {
   const result: VirtualDomNode[] = []
   const stack: VirtualDomTreeNode[] = [node]
   while (stack.length > 0) {

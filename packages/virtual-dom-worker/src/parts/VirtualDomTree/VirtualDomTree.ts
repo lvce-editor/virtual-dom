@@ -10,19 +10,13 @@ interface ParseResult {
   readonly nodesConsumed: number
 }
 
-export const arrayToTree = (
-  nodes: readonly VirtualDomNode[],
-): readonly VirtualDomTreeNode[] => {
+export const arrayToTree = (nodes: readonly VirtualDomNode[]): readonly VirtualDomTreeNode[] => {
   const result: VirtualDomTreeNode[] = []
   let i = 0
 
   while (i < nodes.length) {
     const node = nodes[i]
-    const { children, nodesConsumed } = getChildrenWithCount(
-      nodes,
-      i + 1,
-      node.childCount || 0,
-    )
+    const { children, nodesConsumed } = getChildrenWithCount(nodes, i + 1, node.childCount || 0)
     result.push({
       node,
       children,
@@ -33,11 +27,7 @@ export const arrayToTree = (
   return result
 }
 
-const getChildrenWithCount = (
-  nodes: readonly VirtualDomNode[],
-  startIndex: number,
-  childCount: number,
-): ParseResult => {
+const getChildrenWithCount = (nodes: readonly VirtualDomNode[], startIndex: number, childCount: number): ParseResult => {
   if (childCount === 0) {
     return { children: [], nodesConsumed: 0 }
   }
@@ -50,11 +40,7 @@ const getChildrenWithCount = (
   while (remaining > 0 && i < nodes.length) {
     const node = nodes[i]
     const nodeChildCount = node.childCount || 0
-    const { children: nodeChildren, nodesConsumed } = getChildrenWithCount(
-      nodes,
-      i + 1,
-      nodeChildCount,
-    )
+    const { children: nodeChildren, nodesConsumed } = getChildrenWithCount(nodes, i + 1, nodeChildCount)
 
     children.push({
       node,

@@ -1,9 +1,5 @@
 import { applyDiff, createCaseRoot, text } from './broad-test-helpers.js'
-import {
-  registerEventListeners,
-  setIpc,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { registerEventListeners, setIpc, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const commands = []
 const uid = 910
@@ -21,13 +17,7 @@ registerEventListeners(uid, [
   },
   {
     name: 2,
-    params: [
-      'event.key',
-      'event.target.selectionStart',
-      'event.target.selectionEnd',
-      'event.defaultPrevented',
-      'event.isTrusted',
-    ],
+    params: ['event.key', 'event.target.selectionStart', 'event.target.selectionEnd', 'event.defaultPrevented', 'event.isTrusted'],
   },
   {
     name: 3,
@@ -101,9 +91,7 @@ document.getElementById('event-link').dispatchEvent(
   }),
 )
 
-document
-  .getElementById('event-image')
-  .dispatchEvent(new MouseEvent('click', { bubbles: true }))
+document.getElementById('event-image').dispatchEvent(new MouseEvent('click', { bubbles: true }))
 
 window.__virtualDomEventArgumentCoverageResult = {
   checkbox: commands[0],

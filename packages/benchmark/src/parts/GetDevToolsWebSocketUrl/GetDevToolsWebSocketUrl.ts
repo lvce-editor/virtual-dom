@@ -2,10 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
 
-export const getDevToolsWebSocketUrl = async (
-  browserProfilePath: string,
-  timeout = 10_000,
-): Promise<string> => {
+export const getDevToolsWebSocketUrl = async (browserProfilePath: string, timeout = 10_000): Promise<string> => {
   const filePath = join(browserProfilePath, 'DevToolsActivePort')
   const deadline = performance.now() + timeout
   while (true) {

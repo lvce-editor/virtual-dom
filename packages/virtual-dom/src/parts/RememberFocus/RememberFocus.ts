@@ -22,13 +22,11 @@ const getInputMap = ($Viewlet: HTMLElement): Record<string, string> => {
   return inputMap
 }
 
-const createHiddenContainer = (
-  activeElement: Element | null | undefined,
-  focused: string | null,
-): HTMLDivElement => {
+const createHiddenContainer = (activeElement: Element | null | undefined, focused: string | null): HTMLDivElement => {
   const $Hidden = document.createElement('div')
   $Hidden.style.display = 'none'
-  if (focused && activeElement && document.body) {
+  // document.body is null until the body element has been parsed.
+  if (focused && activeElement && (document.body as HTMLElement | null)) {
     document.body.append($Hidden)
     $Hidden.append(activeElement)
   }
@@ -43,21 +41,12 @@ const updateAttributes = ($Previous: HTMLElement, $New: HTMLElement): void => {
     }
   }
   for (const attributeName of newAttributeNames) {
-    $Previous.setAttribute(
-      attributeName,
-      $New.getAttribute(attributeName) as string,
-    )
+    $Previous.setAttribute(attributeName, $New.getAttribute(attributeName) as string)
   }
 }
 
-const restoreFocusedElement = (
-  $Hidden: HTMLDivElement,
-  $New: HTMLElement,
-  focused: string,
-): void => {
-  const $NewFocused = $New.querySelector<HTMLInputElement>(
-    `[name="${CSS.escape(focused)}"]`,
-  )
+const restoreFocusedElement = ($Hidden: HTMLDivElement, $New: HTMLElement, focused: string): void => {
+  const $NewFocused = $New.querySelector<HTMLInputElement>(`[name="${CSS.escape(focused)}"]`)
   if (!$NewFocused || $NewFocused.readOnly) {
     return
   }
@@ -66,9 +55,7 @@ const restoreFocusedElement = (
     return
   }
   updateAttributes($Previous, $NewFocused)
-  if ($NewFocused.childNodes) {
-    $Previous.replaceChildren(...$NewFocused.childNodes)
-  }
+  $Previous.replaceChildren(...$NewFocused.childNodes)
   $NewFocused.replaceWith($Previous)
 }
 
@@ -82,18 +69,11 @@ const renderWithUid = (
   activeElement: Element | null | undefined,
 ): HTMLElement => {
   const newEventMap = RegisterEventListeners.getEventListenerMap(uid)
-  const $New = VirtualDom.render(dom, eventMap, newEventMap)
-    .firstChild as HTMLElement
+  const $New = VirtualDom.render(dom, eventMap, newEventMap).firstChild as HTMLElement
   // A referenced pane can be temporarily absent from the new layout. Leave its
   // focused input in that pane unless there is a replacement to transfer it to.
-  const hasReplacement =
-    focused && $New.querySelector(`[name="${CSS.escape(focused)}"]`)
-  const $Hidden = createHiddenContainer(
-    hasReplacement && !$New.contains(activeElement || null)
-      ? activeElement
-      : undefined,
-    focused,
-  )
+  const hasReplacement = focused && $New.querySelector(`[name="${CSS.escape(focused)}"]`)
+  const $Hidden = createHiddenContainer(hasReplacement && !$New.contains(activeElement || null) ? activeElement : undefined, focused)
   ComponentUid.setComponentUid($New, uid)
   const $$NewInputs = QueryInputs.queryInputs($New)
   for (const $Input of $$NewInputs) {
@@ -109,12 +89,7 @@ const renderWithUid = (
   return $New
 }
 
-const restoreFocus = (
-  $Viewlet: HTMLElement,
-  isRootTree: boolean,
-  isTreeFocused: boolean,
-  focused: string | null,
-): void => {
+const restoreFocus = ($Viewlet: HTMLElement, isRootTree: boolean, isTreeFocused: boolean, focused: string | null): void => {
   if (isRootTree) {
     focusElement($Viewlet)
     return
@@ -129,20 +104,13 @@ const restoreFocus = (
   if (!focused) {
     return
   }
-  const $Focused = $Viewlet.querySelector<HTMLElement>(
-    `[name="${CSS.escape(focused)}"]`,
-  )
+  const $Focused = $Viewlet.querySelector<HTMLElement>(`[name="${CSS.escape(focused)}"]`)
   if ($Focused) {
     focusElement($Focused)
   }
 }
 
-export const rememberFocus = (
-  $Viewlet: HTMLElement,
-  dom: readonly VirtualDomNode[],
-  eventMap: EventMap,
-  uid = 0,
-): HTMLElement => {
+export const rememberFocus = ($Viewlet: HTMLElement, dom: readonly VirtualDomNode[], eventMap: EventMap, uid = 0): HTMLElement => {
   EventState.startIgnore()
   try {
     const oldLeft = $Viewlet.style.left
@@ -151,21 +119,12 @@ export const rememberFocus = (
     const oldHeight = $Viewlet.style.height
     const activeElement = getActiveElementInside($Viewlet)
     const isTreeFocused = activeElement?.getAttribute('role') === 'tree'
-    const isRootTree =
-      $Viewlet.getAttribute('role') === 'tree' && activeElement === $Viewlet
+    const isRootTree = $Viewlet.getAttribute('role') === 'tree' && activeElement === $Viewlet
     const focused = activeElement?.getAttribute('name') || null
     if (uid) {
       const numericUid = uid
       const inputMap = getInputMap($Viewlet)
-      $Viewlet = renderWithUid(
-        $Viewlet,
-        dom,
-        eventMap,
-        numericUid,
-        inputMap,
-        focused,
-        activeElement,
-      )
+      $Viewlet = renderWithUid($Viewlet, dom, eventMap, numericUid, inputMap, focused, activeElement)
     }
     if (!uid) {
       const $Hidden = createHiddenContainer(activeElement, focused)

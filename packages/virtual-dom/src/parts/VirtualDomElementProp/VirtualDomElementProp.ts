@@ -14,15 +14,7 @@ const removedAttributeProps = new Map([
   ['inputType', 'type'],
 ])
 
-const pixelStyleProps = new Set([
-  'height',
-  'left',
-  'marginTop',
-  'paddingLeft',
-  'paddingRight',
-  'top',
-  'width',
-])
+const pixelStyleProps = new Set(['height', 'left', 'marginTop', 'paddingLeft', 'paddingRight', 'top', 'width'])
 
 const eventProps = new Set([
   'onBlur',
@@ -69,11 +61,7 @@ const eventProps = new Set([
 
 type VirtualDomElement = HTMLElement | SVGElement
 
-const setOptionalAttribute = (
-  $Element: VirtualDomElement,
-  attributeName: string,
-  value: unknown,
-): void => {
+const setOptionalAttribute = ($Element: VirtualDomElement, attributeName: string, value: unknown): void => {
   if (value) {
     $Element.setAttribute(attributeName, value as string)
     return
@@ -81,11 +69,7 @@ const setOptionalAttribute = (
   $Element.removeAttribute(attributeName)
 }
 
-const setDimension = (
-  $Element: HTMLElement,
-  key: 'height' | 'width',
-  value: unknown,
-): void => {
+const setDimension = ($Element: HTMLElement, key: 'height' | 'width', value: unknown): void => {
   if ($Element instanceof HTMLImageElement) {
     $Element[key] = value as number
     return
@@ -98,37 +82,20 @@ const setDimension = (
       $Element.setAttribute(key, attributeValue)
     }
   }
-  $Element.style[key] =
-    typeof value === 'number' ? `${value}px` : (value as string)
+  $Element.style[key] = typeof value === 'number' ? `${value}px` : (value as string)
 }
 
-const setPixelStyle = (
-  $Element: HTMLElement,
-  key: string,
-  value: unknown,
-): void => {
-  $Element.style[key] =
-    typeof value === 'number' ? `${value}px` : (value as string)
+const setPixelStyle = ($Element: HTMLElement, key: string, value: unknown): void => {
+  $Element.style[key] = typeof value === 'number' ? `${value}px` : (value as string)
 }
 
-const setEventProp = (
-  $Element: VirtualDomElement,
-  key: string,
-  value: unknown,
-  eventMap: EventMap,
-  newEventMap?: EventMap,
-): void => {
+// eventMap can be missing when callers render without event handlers.
+const setEventProp = ($Element: VirtualDomElement, key: string, value: unknown, eventMap: EventMap | undefined, newEventMap?: EventMap): void => {
   if (!eventMap || !value) {
     return
   }
   const eventName = key.slice(2).toLowerCase()
-  AttachEvent.attachEvent(
-    $Element,
-    eventMap,
-    eventName,
-    value as string,
-    newEventMap,
-  )
+  AttachEvent.attachEvent($Element, eventMap, eventName, value as string, newEventMap)
 }
 
 export const removeProp = ($Element: VirtualDomElement, key: string): void => {
@@ -144,10 +111,7 @@ export const removeProp = ($Element: VirtualDomElement, key: string): void => {
     return
   }
 
-  if (
-    (key === 'height' || key === 'width') &&
-    $Element instanceof HTMLImageElement
-  ) {
+  if ((key === 'height' || key === 'width') && $Element instanceof HTMLImageElement) {
     $Element.removeAttribute(key)
     return
   }
@@ -166,11 +130,7 @@ export const removeProp = ($Element: VirtualDomElement, key: string): void => {
   $Element.removeAttribute(attributeName)
 }
 
-const setSvgProp = (
-  $Element: SVGElement,
-  key: string,
-  value: unknown,
-): void => {
+const setSvgProp = ($Element: SVGElement, key: string, value: unknown): void => {
   if (key === 'style') {
     SetStyle.setStyle($Element, value)
     return
@@ -182,16 +142,10 @@ const setSvgProp = (
 // dataset rejects '-' followed by a lowercase letter (for example 'build-status');
 // camel-casing those segments targets the same data-build-status attribute.
 const getDatasetKey = (key: string): string => {
-  return key
-    .slice('data-'.length)
-    .replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
+  return key.slice('data-'.length).replaceAll(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
 }
 
-const setHtmlProp = (
-  $Element: HTMLElement,
-  key: string,
-  value: unknown,
-): void => {
+const setHtmlProp = ($Element: HTMLElement, key: string, value: unknown): void => {
   if (key.startsWith('aria-')) {
     $Element.setAttribute(key, String(value))
     return
@@ -271,13 +225,7 @@ const setHtmlProp = (
   $Element[key] = value
 }
 
-export const setProp = (
-  $Element: VirtualDomElement,
-  key: string,
-  value: unknown,
-  eventMap: EventMap,
-  newEventMap?: EventMap,
-): void => {
+export const setProp = ($Element: VirtualDomElement, key: string, value: unknown, eventMap: EventMap, newEventMap?: EventMap): void => {
   if (eventProps.has(key)) {
     setEventProp($Element, key, value, eventMap, newEventMap)
     return

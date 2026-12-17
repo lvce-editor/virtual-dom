@@ -22,12 +22,9 @@ const flatten = (node) => {
 }
 
 const div = (children) => element(VirtualDomElements.Div, {}, children)
-const paragraph = (value, properties = {}) =>
-  element(VirtualDomElements.P, properties, [text(value)])
-const section = (children, properties = {}) =>
-  element(VirtualDomElements.Section, properties, children)
-const span = (value, properties = {}) =>
-  element(VirtualDomElements.Span, properties, [text(value)])
+const paragraph = (value, properties = {}) => element(VirtualDomElements.P, properties, [text(value)])
+const section = (children, properties = {}) => element(VirtualDomElements.Section, properties, children)
+const span = (value, properties = {}) => element(VirtualDomElements.Span, properties, [text(value)])
 
 const cases = {
   'nested-prepend-text': {
@@ -47,64 +44,28 @@ const cases = {
     updated: div([section([span('Keep')])]),
   },
   'replace-first-element': {
-    initial: div([
-      paragraph('Old', { id: 'first' }),
-      span('Stable', { id: 'second' }),
-    ]),
-    updated: div([
-      section([text('New')], { id: 'first' }),
-      span('Stable', { id: 'second' }),
-    ]),
+    initial: div([paragraph('Old', { id: 'first' }), span('Stable', { id: 'second' })]),
+    updated: div([section([text('New')], { id: 'first' }), span('Stable', { id: 'second' })]),
   },
   'replace-last-element': {
-    initial: div([
-      span('Stable', { id: 'first' }),
-      paragraph('Old', { id: 'second' }),
-    ]),
-    updated: div([
-      span('Stable', { id: 'first' }),
-      section([text('New')], { id: 'second' }),
-    ]),
+    initial: div([span('Stable', { id: 'first' }), paragraph('Old', { id: 'second' })]),
+    updated: div([span('Stable', { id: 'first' }), section([text('New')], { id: 'second' })]),
   },
   'populate-empty-nested-element': {
-    initial: div([
-      section([], { id: 'target' }),
-      span('Before', { id: 'status' }),
-    ]),
-    updated: div([
-      section([paragraph('Added')], { id: 'target' }),
-      span('After', { id: 'status' }),
-    ]),
+    initial: div([section([], { id: 'target' }), span('Before', { id: 'status' })]),
+    updated: div([section([paragraph('Added')], { id: 'target' }), span('After', { id: 'status' })]),
   },
   'empty-nested-element': {
-    initial: div([
-      section([paragraph('Remove')], { id: 'target' }),
-      span('Stable', { id: 'status', className: 'before' }),
-    ]),
-    updated: div([
-      section([], { id: 'target' }),
-      span('Stable', { id: 'status', className: 'after' }),
-    ]),
+    initial: div([section([paragraph('Remove')], { id: 'target' }), span('Stable', { id: 'status', className: 'before' })]),
+    updated: div([section([], { id: 'target' }), span('Stable', { id: 'status', className: 'after' })]),
   },
   'increase-nesting-depth': {
-    initial: div([
-      span('Content', { id: 'target' }),
-      paragraph('Stable', { id: 'sibling' }),
-    ]),
-    updated: div([
-      section([span('Content')], { id: 'target' }),
-      paragraph('Stable', { id: 'sibling' }),
-    ]),
+    initial: div([span('Content', { id: 'target' }), paragraph('Stable', { id: 'sibling' })]),
+    updated: div([section([span('Content')], { id: 'target' }), paragraph('Stable', { id: 'sibling' })]),
   },
   'decrease-nesting-depth': {
-    initial: div([
-      section([span('Content')], { id: 'target' }),
-      paragraph('Stable', { id: 'sibling' }),
-    ]),
-    updated: div([
-      span('Content', { id: 'target' }),
-      paragraph('Stable', { id: 'sibling' }),
-    ]),
+    initial: div([section([span('Content')], { id: 'target' }), paragraph('Stable', { id: 'sibling' })]),
+    updated: div([span('Content', { id: 'target' }), paragraph('Stable', { id: 'sibling' })]),
   },
 }
 

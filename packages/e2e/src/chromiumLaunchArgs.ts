@@ -11,12 +11,8 @@ export const chromiumLaunchArgs = (platform = process.platform): string[] => {
   // Preserve Playwright's existing disabled features when adding the workaround.
   const { server } = require('playwright-core/lib/coreBundle')
   const playwright = server.createPlaywright({ sdkLanguage: 'javascript' })
-  const defaultArgs: readonly string[] = playwright.chromium._innerDefaultArgs(
-    {},
-  )
-  const disabledFeatures = defaultArgs.find((argument) =>
-    argument.startsWith(disabledFeaturesPrefix),
-  )
+  const defaultArgs: readonly string[] = playwright.chromium._innerDefaultArgs({})
+  const disabledFeatures = defaultArgs.find((argument) => argument.startsWith(disabledFeaturesPrefix))
   if (!disabledFeatures) {
     throw new Error('Could not find Playwright Chromium disabled features')
   }

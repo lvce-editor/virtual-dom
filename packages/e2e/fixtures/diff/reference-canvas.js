@@ -1,9 +1,4 @@
-import {
-  renderInto,
-  applyPatch,
-  setViewletInstance,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { renderInto, applyPatch, setViewletInstance, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 import { diffTree } from '/dist/virtual-dom-worker/dist/index.js'
 
@@ -39,8 +34,7 @@ document.getElementById('start').addEventListener('click', () => {
 })
 
 const replacement = document.createElement('canvas')
-const replacementContext =
-  replacement.transferControlToOffscreen?.() || replacement
+const replacementContext = replacement.transferControlToOffscreen?.() || replacement
 replacementContext.width = 400
 replacementContext.height = 300
 setViewletInstance('replacement', { state: { $Viewlet: replacement } })
@@ -50,7 +44,5 @@ document.getElementById('swap').addEventListener('click', () => {
   const context = replacementContext.getContext('2d')
   context.fillStyle = 'red'
   context.fillRect(0, 0, replacementContext.width, replacementContext.height)
-  document.getElementById('pixel').textContent = context
-    .getImageData(10, 10, 1, 1)
-    .data.join(',')
+  document.getElementById('pixel').textContent = context.getImageData(10, 10, 1, 1).data.join(',')
 })

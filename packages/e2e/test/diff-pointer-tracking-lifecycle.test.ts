@@ -12,14 +12,7 @@ test('diff - cleans up tracked pointer listeners', async ({ page }) => {
   })
 
   expect(result).toEqual({
-    commands: [
-      ['pointer-down'],
-      ['pointer-move', 20],
-      ['pointer-up', 30],
-      ['pointer-down'],
-      ['pointer-move', 50],
-      ['pointer-up', 60],
-    ],
+    commands: [['pointer-down'], ['pointer-move', 20], ['pointer-up', 30], ['pointer-down'], ['pointer-move', 50], ['pointer-up', 60]],
     pointerCaptureIds: [7, 8],
   })
 })

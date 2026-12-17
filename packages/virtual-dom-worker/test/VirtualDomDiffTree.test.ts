@@ -615,14 +615,7 @@ test('diffTree - deep nested structure', () => {
   const patches = diffTree(oldNodes, newNodes)
   expect(patches).toEqual([
     {
-      navigations: [
-        PatchType.NavigateChild,
-        0,
-        PatchType.NavigateChild,
-        0,
-        PatchType.NavigateChild,
-        0,
-      ],
+      navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
     },
     {
@@ -741,10 +734,7 @@ test('diffTree - add child nodes', () => {
 })
 
 test('diffTree - data3 editor row adds tokens before navigating to them', () => {
-  const token = (
-    className: string,
-    value: string,
-  ): readonly [VirtualDomNode, VirtualDomNode] => [
+  const token = (className: string, value: string): readonly [VirtualDomNode, VirtualDomNode] => [
     {
       childCount: 1,
       className,
@@ -756,9 +746,7 @@ test('diffTree - data3 editor row adds tokens before navigating to them', () => 
       type: VirtualDomElements.Text,
     },
   ]
-  const row = (
-    tokens: readonly (readonly [string, string])[],
-  ): readonly VirtualDomNode[] => [
+  const row = (tokens: readonly (readonly [string, string])[]): readonly VirtualDomNode[] => [
     {
       childCount: tokens.length,
       className: 'EditorRow',
@@ -771,10 +759,7 @@ test('diffTree - data3 editor row adds tokens before navigating to them', () => 
   const oldNodes = row([
     ['Token Whitespace', ' '.repeat(4)],
     ['Token Punctuation', '"'],
-    [
-      'Token JsonPropertyName',
-      'node_modules/@babel/helper-validator-identifier',
-    ],
+    ['Token JsonPropertyName', 'node_modules/@babel/helper-validator-identifier'],
     ['Token Punctuation', '"'],
     ['Token Punctuation', ':'],
     ['Token Whitespace', ' '],
@@ -805,14 +790,7 @@ test('diffTree - data3 editor row adds tokens before navigating to them', () => 
       value: '@cspell/dict-dotnet',
     },
     {
-      navigations: [
-        PatchType.NavigateParent,
-        0,
-        PatchType.NavigateSibling,
-        6,
-        PatchType.NavigateChild,
-        0,
-      ],
+      navigations: [PatchType.NavigateParent, 0, PatchType.NavigateSibling, 6, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
     },
     {

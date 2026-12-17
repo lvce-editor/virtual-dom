@@ -5,8 +5,6 @@ export type EventHandler = DomEventCallback & {
   readonly passive?: boolean
 }
 
-export type EventMap = Readonly<
-  Record<string, EventHandler | boolean | undefined>
-> & {
+export type EventMap = Readonly<Record<string, EventHandler | boolean | undefined>> & {
   readonly returnValue?: boolean
 }

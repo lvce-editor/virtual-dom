@@ -1,9 +1,4 @@
-import {
-  applyDiff,
-  createCaseRoot,
-  patchDom,
-  text,
-} from './broad-test-helpers.js'
+import { applyDiff, createCaseRoot, patchDom, text } from './broad-test-helpers.js'
 import { renderInto, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const runHtmlFor = () => {

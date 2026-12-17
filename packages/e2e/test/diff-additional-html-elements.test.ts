@@ -9,18 +9,10 @@ test('diff - additional html elements and properties', async ({ page }) => {
 
   const root = page.locator('#additional-elements-root')
   const children = root.locator(':scope > *')
-  expect(
-    await children.evaluateAll((elements) =>
-      elements.map((element) => element.tagName),
-    ),
-  ).toEqual(['P', 'BLOCKQUOTE', 'CANVAS', 'IFRAME'])
+  expect(await children.evaluateAll((elements) => elements.map((element) => element.tagName))).toEqual(['P', 'BLOCKQUOTE', 'CANVAS', 'IFRAME'])
 
   const inlineElements = root.locator('#additional-inline-elements > *')
-  expect(
-    await inlineElements.evaluateAll((elements) =>
-      elements.map((element) => element.tagName),
-    ),
-  ).toEqual(['STRONG', 'EM'])
+  expect(await inlineElements.evaluateAll((elements) => elements.map((element) => element.tagName))).toEqual(['STRONG', 'EM'])
   const strong = root.locator('strong')
   await expect(strong).toHaveText('strong updates')
   const emphasis = root.locator('em')
@@ -35,12 +27,7 @@ test('diff - additional html elements and properties', async ({ page }) => {
 
   const iframe = root.locator('iframe')
   await expect(iframe).toHaveAttribute('title', 'Updated preview')
-  await expect(iframe).toHaveAttribute(
-    'srcdoc',
-    '<p id="frame-content">after</p>',
-  )
-  const frameContent = page
-    .frameLocator('#additional-iframe')
-    .locator('#frame-content')
+  await expect(iframe).toHaveAttribute('srcdoc', '<p id="frame-content">after</p>')
+  const frameContent = page.frameLocator('#additional-iframe').locator('#frame-content')
   await expect(frameContent).toHaveText('after')
 })

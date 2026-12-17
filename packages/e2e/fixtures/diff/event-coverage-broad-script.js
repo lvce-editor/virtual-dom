@@ -1,15 +1,5 @@
-import {
-  applyDiff,
-  createCaseRoot,
-  patchDom,
-  text,
-} from './broad-test-helpers.js'
-import {
-  registerEventListeners,
-  renderInto,
-  setIpc,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { applyDiff, createCaseRoot, patchDom, text } from './broad-test-helpers.js'
+import { registerEventListeners, renderInto, setIpc, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const commands = []
 setIpc({
@@ -39,23 +29,11 @@ const runRegisteredEventArgs = () => {
     },
     {
       name: 4,
-      params: [
-        'event.clientX',
-        'event.clientY',
-        'event.button',
-        'event.altKey',
-        'event.ctrlKey',
-        'event.shiftKey',
-      ],
+      params: ['event.clientX', 'event.clientY', 'event.button', 'event.altKey', 'event.ctrlKey', 'event.shiftKey'],
     },
     {
       name: 5,
-      params: [
-        'event.target.nodeName',
-        'event.target.className',
-        'event.currentTarget.id',
-        'event.currentTarget.dataset.parent',
-      ],
+      params: ['event.target.nodeName', 'event.target.className', 'event.currentTarget.id', 'event.currentTarget.dataset.parent'],
     },
     {
       name: 6,

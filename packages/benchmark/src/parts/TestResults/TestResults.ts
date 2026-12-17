@@ -40,10 +40,7 @@ const parseNumber = (value: unknown, field: string): number => {
 
 const parseStatus = (value: unknown): TestResult['status'] => {
   const statuses: readonly TestResult['status'][] = ['fail', 'pass', 'skip']
-  if (
-    typeof value === 'string' &&
-    statuses.includes(value as TestResult['status'])
-  ) {
+  if (typeof value === 'string' && statuses.includes(value as TestResult['status'])) {
     return value as TestResult['status']
   }
   throw new TypeError('Expected test status to be fail, pass, or skip')
@@ -65,11 +62,7 @@ const parseTestResult = (value: unknown): TestResult => {
   }
 }
 
-export const waitForTestResults = async (
-  page: Page,
-  timeout: number,
-  workload: BenchmarkTests,
-): Promise<readonly TestResult[]> => {
+export const waitForTestResults = async (page: Page, timeout: number, workload: BenchmarkTests): Promise<readonly TestResult[]> => {
   const selector = '.TestResults'
   await page.locator(selector).waitFor({ state: 'attached', timeout })
   await page.waitForFunction(
@@ -86,21 +79,14 @@ export const waitForTestResults = async (
   }
   const parsed = JSON.parse(text) as unknown
   if (!Array.isArray(parsed)) {
-    throw new TypeError(
-      `Expected ${workload.label} e2e test results to be an array`,
-    )
+    throw new TypeError(`Expected ${workload.label} e2e test results to be an array`)
   }
   return parsed.map(parseTestResult)
 }
 
-export const getSummary = (
-  results: readonly TestResult[],
-  allowedFailures: ReadonlySet<string>,
-): RunSummary => {
+export const getSummary = (results: readonly TestResult[], allowedFailures: ReadonlySet<string>): RunSummary => {
   const failedResults = results.filter((result) => result.status === 'fail')
-  const allowedFailed = failedResults.filter((result) =>
-    allowedFailures.has(result.name),
-  ).length
+  const allowedFailed = failedResults.filter((result) => allowedFailures.has(result.name)).length
   const duration = results.reduce((total, result) => total + result.duration, 0)
   return {
     allowedFailed,

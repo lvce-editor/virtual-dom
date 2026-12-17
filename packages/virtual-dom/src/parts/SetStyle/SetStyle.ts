@@ -12,10 +12,7 @@ const toCamelCase = (key: string): string => {
   return camelCaseKey
 }
 
-export const setStyle = (
-  $Element: HTMLElement | SVGElement,
-  styleString: unknown,
-): void => {
+export const setStyle = ($Element: HTMLElement | SVGElement, styleString: unknown): void => {
   if (typeof styleString !== 'string') {
     return
   }

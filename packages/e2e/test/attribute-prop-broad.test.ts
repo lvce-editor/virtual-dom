@@ -53,12 +53,8 @@ test('broad attribute and prop e2e coverage', async ({ page }) => {
     imageWidth: 22,
     imageHeight: 23,
   })
-  expect(result.styleAndDimensionProps.afterUpdate.maskImage).toContain(
-    'after.svg',
-  )
-  expect(result.styleAndDimensionProps.afterUpdate.webkitMaskImage).toContain(
-    'after.svg',
-  )
+  expect(result.styleAndDimensionProps.afterUpdate.maskImage).toContain('after.svg')
+  expect(result.styleAndDimensionProps.afterUpdate.webkitMaskImage).toContain('after.svg')
   expect(result.styleAndDimensionProps.afterPixelRemoval).toEqual({
     width: '',
     height: '',

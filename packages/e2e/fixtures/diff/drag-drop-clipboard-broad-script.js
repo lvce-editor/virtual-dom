@@ -1,17 +1,5 @@
-import {
-  applyDiff,
-  createCaseRoot,
-  patchDom,
-  text,
-} from './broad-test-helpers.js'
-import {
-  getDropData,
-  registerEventListeners,
-  setComponentUid,
-  setDragInfo,
-  setIpc,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { applyDiff, createCaseRoot, patchDom, text } from './broad-test-helpers.js'
+import { getDropData, registerEventListeners, setComponentUid, setDragInfo, setIpc, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const commands = []
 setIpc({
@@ -158,12 +146,8 @@ const runDropAndClipboard = async () => {
   applyDiff($mount, initialDom, updatedDom, {}, uid)
 
   const fileTransfer = new DataTransfer()
-  fileTransfer.items.add(
-    new File(['hello'], 'hello.txt', { type: 'text/plain' }),
-  )
-  document
-    .getElementById('drop-files-target')
-    .dispatchEvent(createDropEvent(fileTransfer))
+  fileTransfer.items.add(new File(['hello'], 'hello.txt', { type: 'text/plain' }))
+  document.getElementById('drop-files-target').dispatchEvent(createDropEvent(fileTransfer))
   const dropFiles = commands.at(-1).args[1]
 
   const pasteFile = new File(['pasted'], 'pasted.txt', { type: 'text/plain' })
@@ -191,19 +175,13 @@ const runDropAndClipboard = async () => {
       },
     },
   })
-  const pasteDefaultPrevented = !document
-    .getElementById('paste-text-target')
-    .dispatchEvent(pasteTextEvent)
+  const pasteDefaultPrevented = !document.getElementById('paste-text-target').dispatchEvent(pasteTextEvent)
   const pasteTextArgs = commands.at(-1).args.slice(1)
 
   const sessionTransfer = new DataTransfer()
   sessionTransfer.items.add('drop session text', 'text/plain')
-  sessionTransfer.items.add(
-    new File(['session'], 'session.txt', { type: 'text/plain' }),
-  )
-  document
-    .getElementById('drop-session-target')
-    .dispatchEvent(createDropEvent(sessionTransfer))
+  sessionTransfer.items.add(new File(['session'], 'session.txt', { type: 'text/plain' }))
+  document.getElementById('drop-session-target').dispatchEvent(createDropEvent(sessionTransfer))
   const dropId = commands.at(-1).args[1]
   const dropItems = getDropData(dropId)
 

@@ -3,10 +3,7 @@ import * as IpcState from '../IpcState/IpcState.ts'
 import * as ListenerCache from '../ListenerCache/ListenerCache.ts'
 import * as NameAnonymousFunction from '../NameAnonymousFunction/NameAnonymousFunction.ts'
 
-export const getWrappedListener = (
-  listener: EventListener,
-  returnValue?: boolean,
-): EventListener => {
+export const getWrappedListener = (listener: EventListener, returnValue?: boolean): EventListener => {
   if (!returnValue) {
     return listener
   }

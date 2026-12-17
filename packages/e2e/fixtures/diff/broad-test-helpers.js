@@ -1,8 +1,4 @@
-import {
-  applyPatch,
-  renderInto,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { applyPatch, renderInto, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 import { diffTree } from '/dist/virtual-dom-worker/dist/index.js'
 
 export const Form = 78
@@ -20,13 +16,7 @@ export const createCaseRoot = (id) => {
   return $root
 }
 
-export const applyDiff = (
-  $mount,
-  initialDom,
-  updatedDom,
-  eventMap = {},
-  uid = 0,
-) => {
+export const applyDiff = ($mount, initialDom, updatedDom, eventMap = {}, uid = 0) => {
   renderInto($mount, initialDom, eventMap)
   const patches = diffTree(initialDom, updatedDom)
   const $root = $mount.firstElementChild
@@ -40,5 +30,4 @@ export const patchDom = ($root, oldDom, newDom, eventMap = {}, uid = 0) => {
   return newDom
 }
 
-export const optionValues = ($select) =>
-  Array.from($select.options, (option) => option.value)
+export const optionValues = ($select) => Array.from($select.options, (option) => option.value)

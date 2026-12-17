@@ -18,18 +18,11 @@ const writeJson = async (path: string, json: PackageJson): Promise<void> => {
 }
 
 const getGitTagFromGit = async (): Promise<string> => {
-  const { stdout, stderr, exitCode } = await execa(
-    'git',
-    ['describe', '--exact-match', '--tags'],
-    {
-      reject: false,
-    },
-  )
+  const { stdout, stderr, exitCode } = await execa('git', ['describe', '--exact-match', '--tags'], {
+    reject: false,
+  })
   if (exitCode) {
-    if (
-      exitCode === 128 &&
-      stderr.startsWith('fatal: no tag exactly matches')
-    ) {
+    if (exitCode === 128 && stderr.startsWith('fatal: no tag exactly matches')) {
       return '0.0.0-dev'
     }
     return '0.0.0-dev'
@@ -67,9 +60,7 @@ await mkdir(join(dist, 'virtual-dom-worker'), { recursive: true })
 const version = await getVersion()
 
 for (const packageName of ['virtual-dom', 'virtual-dom-worker'] as const) {
-  const packageJson = await readJson(
-    join(root, 'packages', packageName, 'package.json'),
-  )
+  const packageJson = await readJson(join(root, 'packages', packageName, 'package.json'))
 
   delete packageJson.scripts
   delete packageJson.devDependencies

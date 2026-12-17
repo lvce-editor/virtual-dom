@@ -11,17 +11,10 @@ test('replay data2 editor update reproduces sibling navigation failure', () => {
   renderInto($Container, initialNodes)
   const $Root = $Container.firstChild as HTMLElement
 
-  const consoleErrorSpy = jest
-    .spyOn(console, 'error')
-    .mockImplementation(() => {})
+  const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
 
   ApplyPatch.applyPatch($Root, replayPatches)
 
-  expect(consoleErrorSpy).toHaveBeenCalledWith(
-    expect.stringContaining(
-      'Cannot navigate to sibling: sibling not found at index',
-    ),
-    expect.anything(),
-  )
+  expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('Cannot navigate to sibling: sibling not found at index'), expect.anything())
   consoleErrorSpy.mockRestore()
 })

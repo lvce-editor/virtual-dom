@@ -1,18 +1,5 @@
-import {
-  applyDiff,
-  createCaseRoot,
-  Form,
-  optionValues,
-  patchDom,
-  text,
-} from './broad-test-helpers.js'
-import {
-  applyPatch,
-  registerEventListeners,
-  renderInto,
-  setIpc,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { applyDiff, createCaseRoot, Form, optionValues, patchDom, text } from './broad-test-helpers.js'
+import { applyPatch, registerEventListeners, renderInto, setIpc, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 import { diffTree } from '/dist/virtual-dom-worker/dist/index.js'
 
 const commands = []
@@ -231,12 +218,7 @@ const createSelectDom = (statusText, includeUk = true) => [
   },
   { type: VirtualDomElements.Option, value: 'us', childCount: 1 },
   text(statusText === 'updated' ? 'United States updated' : 'United States'),
-  ...(includeUk
-    ? [
-        { type: VirtualDomElements.Option, value: 'uk', childCount: 1 },
-        text('United Kingdom'),
-      ]
-    : []),
+  ...(includeUk ? [{ type: VirtualDomElements.Option, value: 'uk', childCount: 1 }, text('United Kingdom')] : []),
   { type: VirtualDomElements.Option, value: 'ca', childCount: 1 },
   text('Canada'),
   { type: VirtualDomElements.Span, id: 'country-status', childCount: 1 },
@@ -326,18 +308,11 @@ const runFormSubmit = () => {
   registerEventListeners(uid, [
     {
       name: 1,
-      params: [
-        'event.currentTarget.id',
-        'event.currentTarget.dataset.formId',
-        'event.currentTarget.elements.query.value',
-      ],
+      params: ['event.currentTarget.id', 'event.currentTarget.dataset.formId', 'event.currentTarget.elements.query.value'],
       preventDefault: true,
     },
   ])
-  const initialDom = [
-    { type: VirtualDomElements.Div, childCount: 1 },
-    text('placeholder'),
-  ]
+  const initialDom = [{ type: VirtualDomElements.Div, childCount: 1 }, text('placeholder')]
   const updatedDom = [
     { type: VirtualDomElements.Div, childCount: 1 },
     {

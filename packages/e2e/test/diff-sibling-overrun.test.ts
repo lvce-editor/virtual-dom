@@ -1,8 +1,6 @@
 import { test, expect } from '../src/fixtures.ts'
 
-test('diff - sibling overrun does not navigate out of range while appending children', async ({
-  page,
-}) => {
+test('diff - sibling overrun does not navigate out of range while appending children', async ({ page }) => {
   const siblingErrors: string[] = []
 
   page.on('console', (msg) => {
@@ -11,9 +9,7 @@ test('diff - sibling overrun does not navigate out of range while appending chil
     }
 
     const text = msg.text()
-    if (
-      text.startsWith('Cannot navigate to sibling: sibling not found at index')
-    ) {
+    if (text.startsWith('Cannot navigate to sibling: sibling not found at index')) {
       siblingErrors.push(text)
     }
   })

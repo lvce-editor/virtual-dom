@@ -26,18 +26,13 @@ type SerializableEvent = MouseEvent &
   ClipboardEvent &
   DragEvent &
   InputEvent & {
-    readonly target: NamedEventTarget &
-      HTMLInputElement &
-      HTMLAnchorElement &
-      HTMLImageElement
+    readonly target: NamedEventTarget & HTMLInputElement & HTMLAnchorElement & HTMLImageElement
     readonly currentTarget: Element | null
   }
 import * as DropData from '../DropData/DropData.ts'
 import * as FileHandles from '../FileHandles/FileHandles.ts'
 
-const unwrapItemString = async (
-  item: Readonly<DataTransferItem>,
-): Promise<ClipboardItemData> => {
+const unwrapItemString = async (item: Readonly<DataTransferItem>): Promise<ClipboardItemData> => {
   const { resolve, promise } = Promise.withResolvers<string>()
   item.getAsString(resolve)
   const value = await promise
@@ -48,9 +43,7 @@ const unwrapItemString = async (
   }
 }
 
-const unwrapItemFile = async (
-  item: Readonly<FileTransferItem>,
-): Promise<ClipboardItemData> => {
+const unwrapItemFile = async (item: Readonly<FileTransferItem>): Promise<ClipboardItemData> => {
   if (item.getAsFileSystemHandle) {
     const nativeFile = item.getAsFile()
     const fileHandle = await item.getAsFileSystemHandle()
@@ -82,9 +75,7 @@ const unknownItem = {
   value: '',
 }
 
-const unwrapItem = (
-  item: Readonly<FileTransferItem>,
-): Promise<ClipboardItemData> | typeof unknownItem => {
+const unwrapItem = (item: Readonly<FileTransferItem>): Promise<ClipboardItemData> | typeof unknownItem => {
   switch (item.kind) {
     case 'file':
       return unwrapItemFile(item)
@@ -112,19 +103,13 @@ const handleClipboardDataFiles = (event: ClipboardEvent): readonly File[] => {
   return files
 }
 
-const handleClipboardDataFiles2 = (
-  event: ClipboardEvent,
-): readonly number[] => {
+const handleClipboardDataFiles2 = (event: ClipboardEvent): readonly number[] => {
   if (!event.clipboardData) {
     return []
   }
-  const fileItems = [...event.clipboardData.items].filter(
-    (item) => item.kind === 'file',
-  )
+  const fileItems = [...event.clipboardData.items].filter((item) => item.kind === 'file')
   const promises = fileItems.map(unwrapItem)
-  return promises.map((promise) =>
-    FileHandles.add(promise as unknown as Promise<FileSystemHandle>),
-  )
+  return promises.map((promise) => FileHandles.add(promise as unknown as Promise<FileSystemHandle>))
 }
 
 const getTargetName = (event: Readonly<SerializableEvent>): string => {
@@ -132,16 +117,12 @@ const getTargetName = (event: Readonly<SerializableEvent>): string => {
   if (target.name) {
     return target.name
   }
-  const namedTarget =
-    target.closest?.<NamedEventTarget>('[name]') ||
-    target.parentElement?.closest?.<NamedEventTarget>('[name]')
-  if (
-    event.currentTarget?.contains &&
-    namedTarget !== event.currentTarget &&
-    !event.currentTarget.contains(namedTarget ?? null)
-  ) {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- event.target is not always an Element at runtime (document, window, text nodes)
+  const namedTarget = target.closest?.<NamedEventTarget>('[name]') || target.parentElement?.closest?.<NamedEventTarget>('[name]')
+  if (event.currentTarget?.contains && namedTarget !== event.currentTarget && !event.currentTarget.contains(namedTarget ?? null)) {
     return ''
   }
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- event.target is not always an Element at runtime (document, window, text nodes)
   return namedTarget?.getAttribute?.('name') || namedTarget?.name || ''
 }
 
@@ -231,10 +212,7 @@ export const getEventListenerArg = (param: string, value: unknown): unknown => {
     case 'event.y':
       return event.y
     default:
-      if (
-        typeof param === 'string' &&
-        param.startsWith('event.currentTarget.')
-      ) {
+      if (typeof param === 'string' && param.startsWith('event.currentTarget.')) {
         const path = param.slice('event.currentTarget.'.length)
         return getNestedProperty(event.currentTarget, path)
       }

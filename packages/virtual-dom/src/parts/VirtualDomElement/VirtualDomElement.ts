@@ -25,41 +25,25 @@ const renderDomTextNode = (element: VirtualDomNode): Text => {
   return document.createTextNode(element.text as string)
 }
 
-const renderDomElement = (
-  element: VirtualDomNode,
-  eventMap: EventMap,
-  newEventMap: EventMap | undefined,
-): Element => {
+const renderDomElement = (element: VirtualDomNode, eventMap: EventMap, newEventMap: EventMap | undefined): Element => {
   const tag = ElementTagMap.getElementTag(element.type)
-  const $Element = svgElementTypes.has(element.type)
-    ? document.createElementNS(svgNamespace, tag)
-    : document.createElement(tag)
+  const $Element = svgElementTypes.has(element.type) ? document.createElementNS(svgNamespace, tag) : document.createElement(tag)
   VirtualDomElementProps.setProps($Element, element, eventMap, newEventMap)
   return $Element
 }
 
-const renderReferenceNode = (
-  element: VirtualDomNode,
-  eventMap: EventMap,
-  newEventMap: EventMap | undefined,
-): Node => {
+const renderReferenceNode = (element: VirtualDomNode, eventMap: EventMap, newEventMap: EventMap | undefined): Node => {
   const instance = Instances.get(element.uid as string | number)
   if (!instance || !instance.state) {
     return document.createTextNode('Reference node not found')
   }
   const $Node = instance.state.$Viewlet
-  const props = Object.fromEntries(
-    Object.entries(element).filter(([key]) => key !== 'uid'),
-  )
+  const props = Object.fromEntries(Object.entries(element).filter(([key]) => key !== 'uid'))
   VirtualDomElementProps.setProps($Node, props, eventMap, newEventMap)
   return $Node
 }
 
-export const render = (
-  element: VirtualDomNode,
-  eventMap: EventMap,
-  newEventMap?: EventMap,
-): Node => {
+export const render = (element: VirtualDomNode, eventMap: EventMap, newEventMap?: EventMap): Node => {
   switch (element.type) {
     case VirtualDomElements.Reference:
       return renderReferenceNode(element, eventMap, newEventMap)

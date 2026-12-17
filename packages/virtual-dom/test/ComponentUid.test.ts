@@ -2,11 +2,7 @@
 @jest-environment jsdom
 */
 import { expect, test } from '@jest/globals'
-import {
-  getComponentUid,
-  getComponentUidFromEvent,
-  setComponentUid,
-} from '../src/parts/ComponentUid/ComponentUid.ts'
+import { getComponentUid, getComponentUidFromEvent, setComponentUid } from '../src/parts/ComponentUid/ComponentUid.ts'
 import { uidSymbol } from '../src/parts/UidSymbol/UidSymbol.ts'
 
 test('setComponentUid - sets uid on element', () => {

@@ -1,7 +1,4 @@
-import {
-  createRenderer,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { createRenderer, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const renderer = createRenderer({ cache: { dom: 100, text: 100 } })
 let clicks = 0

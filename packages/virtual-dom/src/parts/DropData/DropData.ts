@@ -17,12 +17,9 @@ export interface RetainedDropFileItem {
 
 export type RetainedDropItem = RetainedDropFileItem | RetainedDropStringItem
 
-const state: Record<number, readonly RetainedDropItem[]> = Object.create(null)
+const state: Record<number, readonly RetainedDropItem[] | undefined> = Object.create(null)
 
-const retainString = (
-  item: DataTransferItem,
-  index: number,
-): RetainedDropStringItem => {
+const retainString = (item: DataTransferItem, index: number): RetainedDropStringItem => {
   const value = new Promise<string>((resolve) => {
     item.getAsString(resolve)
   })
@@ -34,9 +31,7 @@ const retainString = (
   }
 }
 
-const retainFileSystemHandle = async (
-  item: DataTransferItem,
-): Promise<FileSystemHandle | undefined> => {
+const retainFileSystemHandle = async (item: DataTransferItem): Promise<FileSystemHandle | undefined> => {
   // getAsFileSystemHandle must be invoked while the drag data store is readable.
   const { getAsFileSystemHandle } = item as DataTransferItem & {
     readonly getAsFileSystemHandle?: () => Promise<FileSystemHandle | undefined>
@@ -51,10 +46,7 @@ const retainFileSystemHandle = async (
   }
 }
 
-const retainFile = (
-  item: DataTransferItem,
-  index: number,
-): RetainedDropFileItem => {
+const retainFile = (item: DataTransferItem, index: number): RetainedDropFileItem => {
   return {
     file: item.getAsFile(),
     fileSystemHandle: retainFileSystemHandle(item),
@@ -64,9 +56,7 @@ const retainFile = (
   }
 }
 
-const retainItems = (
-  dataTransfer: DataTransfer | null,
-): readonly RetainedDropItem[] => {
+const retainItems = (dataTransfer: DataTransfer | null): readonly RetainedDropItem[] => {
   if (!dataTransfer) {
     return []
   }

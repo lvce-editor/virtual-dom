@@ -21,12 +21,13 @@
     "type-check": "tsc -b"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
     "singleQuote": true
   },
   "devDependencies": {
     "@jest/globals": "^30.5.2",
-    "@lvce-editor/eslint-config": "^19.1.0",
+    "@lvce-editor/eslint-config": "^19.4.0",
     "eslint": "^10.16.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",

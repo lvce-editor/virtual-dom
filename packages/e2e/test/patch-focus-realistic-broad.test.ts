@@ -7,13 +7,7 @@ test('broad patch focus and realistic flow e2e coverage', async ({ page }) => {
     return globalThis.__virtualDomBroadPatchFocusRealisticResult
   })
 
-  expect(result.referenceAndMixedPatchCases.afterInsert).toEqual([
-    '',
-    'before-ref',
-    'REF',
-    ' '.repeat(3),
-    'B2',
-  ])
+  expect(result.referenceAndMixedPatchCases.afterInsert).toEqual(['', 'before-ref', 'REF', ' '.repeat(3), 'B2'])
   expect(result.referenceAndMixedPatchCases.afterRemove).toEqual(['REF', 'B3'])
   expect(result.referenceAndMixedPatchCases.referenceConnected).toBe(true)
 
@@ -31,9 +25,7 @@ test('broad patch focus and realistic flow e2e coverage', async ({ page }) => {
     text: 'button again',
   })
 
-  expect(
-    result.emptyWhitespaceAndNestedRemoval.afterWhitespaceInsert,
-  ).toMatchObject({
+  expect(result.emptyWhitespaceAndNestedRemoval.afterWhitespaceInsert).toMatchObject({
     childCount: 4,
     nodeValues: [null, '', ' '.repeat(3), null],
     text: `A${' '.repeat(3)}B`,

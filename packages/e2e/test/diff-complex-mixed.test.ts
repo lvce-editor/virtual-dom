@@ -9,7 +9,5 @@ test('diff - complex mixed changes', async ({ page }) => {
 
   const container = page.locator('#diff-container')
   const innerHTML = await getLocatorHtml(container)
-  expect(innerHTML).toBe(
-    '<div class="updated" id="new-id"><span>Updated Text</span><div>New Child</div></div>',
-  )
+  expect(innerHTML).toBe('<div class="updated" id="new-id"><span>Updated Text</span><div>New Child</div></div>')
 })

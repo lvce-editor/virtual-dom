@@ -190,9 +190,7 @@ class CdpConnection {
   private nextId = 1
   private readonly pending = new Map<number, PendingRequest>()
   private readonly socket: WebSocket
-  private readonly listeners = new Set<
-    (method: string, params: Record<string, unknown>) => void
-  >()
+  private readonly listeners = new Set<(method: string, params: Record<string, unknown>) => void>()
 
   private constructor(socket: WebSocket) {
     this.socket = socket
@@ -225,9 +223,7 @@ class CdpConnection {
       }
       this.pending.delete(message.id)
       if (message.error) {
-        pending.reject(
-          new Error(message.error.message || 'Chrome DevTools command failed'),
-        )
+        pending.reject(new Error(message.error.message || 'Chrome DevTools command failed'))
       } else {
         pending.resolve(message.result ?? {})
       }
@@ -244,17 +240,11 @@ class CdpConnection {
     this.socket.close()
   }
 
-  onEvent(
-    listener: (method: string, params: Record<string, unknown>) => void,
-  ): void {
+  onEvent(listener: (method: string, params: Record<string, unknown>) => void): void {
     this.listeners.add(listener)
   }
 
-  async send(
-    method: string,
-    params: Record<string, unknown> = {},
-    sessionId?: string,
-  ): Promise<Record<string, unknown>> {
+  async send(method: string, params: Record<string, unknown> = {}, sessionId?: string): Promise<Record<string, unknown>> {
     const id = this.nextId++
     const response = new Promise<Record<string, unknown>>((resolve, reject) => {
       this.pending.set(id, { reject, resolve })
@@ -280,22 +270,12 @@ const getArray = (value: Record<string, unknown>, key: string): unknown[] => {
   return Array.isArray(candidate) ? candidate : []
 }
 
-const getNumber = (
-  value: Record<string, unknown>,
-  key: string,
-  fallback = 0,
-): number => {
+const getNumber = (value: Record<string, unknown>, key: string, fallback = 0): number => {
   const candidate = value[key]
-  return typeof candidate === 'number' && Number.isFinite(candidate)
-    ? candidate
-    : fallback
+  return typeof candidate === 'number' && Number.isFinite(candidate) ? candidate : fallback
 }
 
-const getString = (
-  value: Record<string, unknown>,
-  key: string,
-  fallback = '',
-): string => {
+const getString = (value: Record<string, unknown>, key: string, fallback = ''): string => {
   const candidate = value[key]
   return typeof candidate === 'string' ? candidate : fallback
 }
@@ -337,9 +317,7 @@ const parseProfileNode = (value: unknown): ProfileNode | undefined => {
   }
   return {
     callFrame: parseCallFrame(value.callFrame),
-    children: getArray(value, 'children').filter(
-      (child): child is number => typeof child === 'number',
-    ),
+    children: getArray(value, 'children').filter((child): child is number => typeof child === 'number'),
     id,
   }
 }
@@ -353,13 +331,9 @@ const parseCpuProfile = (value: unknown): CpuProfile => {
     nodes: getArray(value, 'nodes')
       .map(parseProfileNode)
       .filter((node): node is ProfileNode => Boolean(node)),
-    samples: getArray(value, 'samples').filter(
-      (sample): sample is number => typeof sample === 'number',
-    ),
+    samples: getArray(value, 'samples').filter((sample): sample is number => typeof sample === 'number'),
     startTime: getNumber(value, 'startTime'),
-    timeDeltas: getArray(value, 'timeDeltas').filter(
-      (delta): delta is number => typeof delta === 'number',
-    ),
+    timeDeltas: getArray(value, 'timeDeltas').filter((delta): delta is number => typeof delta === 'number'),
   }
 }
 
@@ -373,16 +347,10 @@ const getContextName = (targetInfo: TargetInfo): string => {
 }
 
 const isVirtualDomFrame = (frame: CallFrame): boolean => {
-  return (
-    frame.url.includes('/virtual-dom/') ||
-    frame.url.includes('/virtual-dom-worker/') ||
-    virtualDomFunctionNames.has(frame.functionName)
-  )
+  return frame.url.includes('/virtual-dom/') || frame.url.includes('/virtual-dom-worker/') || virtualDomFunctionNames.has(frame.functionName)
 }
 
-const getParentMap = (
-  nodes: readonly ProfileNode[],
-): ReadonlyMap<number, number> => {
+const getParentMap = (nodes: readonly ProfileNode[]): ReadonlyMap<number, number> => {
   const parents = new Map<number, number>()
   for (const node of nodes) {
     for (const child of node.children) {
@@ -392,11 +360,7 @@ const getParentMap = (
   return parents
 }
 
-const getStack = (
-  nodes: ReadonlyMap<number, ProfileNode>,
-  parents: ReadonlyMap<number, number>,
-  leafId: number,
-): readonly ProfileNode[] => {
+const getStack = (nodes: ReadonlyMap<number, ProfileNode>, parents: ReadonlyMap<number, number>, leafId: number): readonly ProfileNode[] => {
   const stack: ProfileNode[] = []
   const visited = new Set<number>()
   let node = nodes.get(leafId)
@@ -410,12 +374,7 @@ const getStack = (
 }
 
 const getHotspotKey = (frame: CallFrame): string => {
-  return [
-    frame.functionName,
-    frame.url,
-    frame.lineNumber,
-    frame.columnNumber,
-  ].join(':')
+  return [frame.functionName, frame.url, frame.lineNumber, frame.columnNumber].join(':')
 }
 
 interface SampleAnalysis {
@@ -440,7 +399,7 @@ const analyzeSample = ({
   readonly parents: ReadonlyMap<number, number>
 }): SampleAnalysis => {
   const stack = getStack(nodes, parents, leafId)
-  const leaf = stack[0]
+  const leaf = stack.at(0)
   if (!leaf) {
     return {
       processed: false,
@@ -485,10 +444,7 @@ interface ProfileAnalysis {
   readonly virtualDomSelfMicroseconds: number
 }
 
-const analyzeProfile = (
-  captured: CapturedProfile,
-  hotspots: Map<string, MutableHotspot>,
-): ProfileAnalysis => {
+const analyzeProfile = (captured: CapturedProfile, hotspots: Map<string, MutableHotspot>): ProfileAnalysis => {
   const { contextName, file, profile, targetInfo } = captured
   const nodes = new Map(profile.nodes.map((node) => [node.id, node]))
   const parents = getParentMap(profile.nodes)
@@ -543,9 +499,7 @@ const analyzeProfile = (
   }
 }
 
-export const analyzeCpuProfiles = (
-  profiles: readonly CapturedProfile[],
-): CpuProfileAnalysis => {
+export const analyzeCpuProfiles = (profiles: readonly CapturedProfile[]): CpuProfileAnalysis => {
   const hotspots = new Map<string, MutableHotspot>()
   const contexts: CpuProfileContext[] = []
   let sampleCount = 0
@@ -563,30 +517,21 @@ export const analyzeCpuProfiles = (
   }
 
   return {
-    contexts: contexts.toSorted(
-      (left, right) => right.virtualDomInclusiveMs - left.virtualDomInclusiveMs,
-    ),
+    contexts: contexts.toSorted((left, right) => right.virtualDomInclusiveMs - left.virtualDomInclusiveMs),
     filter: {
-      functionNames: [...virtualDomFunctionNames].toSorted((left, right) =>
-        left.localeCompare(right),
-      ),
+      functionNames: [...virtualDomFunctionNames].toSorted((left, right) => left.localeCompare(right)),
       urlSubstrings: ['/virtual-dom/', '/virtual-dom-worker/'],
     },
     hotspots: Array.from(hotspots.values(), (hotspot) => ({
       columnNumber: hotspot.frame.columnNumber,
-      contexts: [...hotspot.contexts].toSorted((left, right) =>
-        left.localeCompare(right),
-      ),
+      contexts: [...hotspot.contexts].toSorted((left, right) => left.localeCompare(right)),
       functionName: hotspot.frame.functionName,
       inclusiveMs: roundMilliseconds(hotspot.inclusiveMicroseconds),
       lineNumber: hotspot.frame.lineNumber,
       samples: hotspot.samples,
       selfMs: roundMilliseconds(hotspot.selfMicroseconds),
       url: hotspot.frame.url,
-    })).toSorted(
-      (left, right) =>
-        right.selfMs - left.selfMs || right.inclusiveMs - left.inclusiveMs,
-    ),
+    })).toSorted((left, right) => right.selfMs - left.selfMs || right.inclusiveMs - left.inclusiveMs),
     profileCount: profiles.length,
     sampleCount,
     totalProfiledMs: roundMilliseconds(totalProfiledMicroseconds),
@@ -622,11 +567,7 @@ export const startCpuProfile = async ({
   let detachedTargetCount = 0
   let stopping = false
 
-  const sendMayFail = async (
-    method: string,
-    params: Record<string, unknown>,
-    sessionId: string,
-  ): Promise<void> => {
+  const sendMayFail = async (method: string, params: Record<string, unknown>, sessionId: string): Promise<void> => {
     try {
       await connection.send(method, params, sessionId)
     } catch {
@@ -634,21 +575,14 @@ export const startCpuProfile = async ({
     }
   }
 
-  const setupTarget = async (
-    sessionId: string,
-    targetInfo: TargetInfo,
-  ): Promise<void> => {
+  const setupTarget = async (sessionId: string, targetInfo: TargetInfo): Promise<void> => {
     if (stopping) {
       await sendMayFail('Runtime.runIfWaitingForDebugger', {}, sessionId)
       return
     }
     try {
       await connection.send('Profiler.enable', {}, sessionId)
-      await connection.send(
-        'Profiler.setSamplingInterval',
-        { interval: samplingInterval },
-        sessionId,
-      )
+      await connection.send('Profiler.setSamplingInterval', { interval: samplingInterval }, sessionId)
       await connection.send('Profiler.start', {}, sessionId)
       targets.set(sessionId, { sessionId, targetInfo })
       targetSessions.set(targetInfo.targetId, sessionId)
@@ -692,17 +626,13 @@ export const startCpuProfile = async ({
 
   const handleTargetInfoChanged = (params: Record<string, unknown>): void => {
     const targetInfo = parseTargetInfo(params.targetInfo)
-    const sessionId = targetInfo
-      ? targetSessions.get(targetInfo.targetId)
-      : undefined
+    const sessionId = targetInfo ? targetSessions.get(targetInfo.targetId) : undefined
     if (targetInfo && sessionId && targets.has(sessionId)) {
       targets.set(sessionId, { sessionId, targetInfo })
     }
   }
 
-  const refreshTargetInfo = async (
-    target: ProfiledTarget,
-  ): Promise<ProfiledTarget> => {
+  const refreshTargetInfo = async (target: ProfiledTarget): Promise<ProfiledTarget> => {
     try {
       const result = await connection.send('Target.getTargetInfo', {
         targetId: target.targetInfo.targetId,
@@ -730,11 +660,7 @@ export const startCpuProfile = async ({
 
   await connection.send('Target.setAutoAttach', {
     autoAttach: true,
-    filter: [
-      { exclude: true, type: 'browser' },
-      { exclude: true, type: 'tab' },
-      {},
-    ],
+    filter: [{ exclude: true, type: 'browser' }, { exclude: true, type: 'tab' }, {}],
     flatten: true,
     waitForDebuggerOnStart: true,
   })
@@ -745,17 +671,11 @@ export const startCpuProfile = async ({
     await settle(setupTasks)
     const capturedProfiles: CapturedProfile[] = []
     await mkdir(outputPath, { recursive: true })
-    const activeTargets = await Promise.all(
-      targets.values().map(refreshTargetInfo),
-    )
+    const activeTargets = await Promise.all(targets.values().map(refreshTargetInfo))
     const stoppedProfiles = await Promise.all(
       activeTargets.map(async (target) => {
         try {
-          const result = await connection.send(
-            'Profiler.stop',
-            {},
-            target.sessionId,
-          )
+          const result = await connection.send('Profiler.stop', {}, target.sessionId)
           return {
             rawProfile: result.profile,
             target,
@@ -766,17 +686,12 @@ export const startCpuProfile = async ({
         }
       }),
     )
-    const availableProfiles = stoppedProfiles.filter(
-      (profile) => profile !== undefined,
-    )
+    const availableProfiles = stoppedProfiles.filter((profile) => profile !== undefined)
     for (const [index, { rawProfile, target }] of availableProfiles.entries()) {
       try {
         const profile = parseCpuProfile(rawProfile)
         const fileName = getFileName(target.targetInfo, index)
-        await writeFile(
-          join(outputPath, fileName),
-          `${JSON.stringify(rawProfile)}\n`,
-        )
+        await writeFile(join(outputPath, fileName), `${JSON.stringify(rawProfile)}\n`)
         capturedProfiles.push({
           contextName: getContextName(target.targetInfo),
           file: `./profiles/${fileName}`,
@@ -795,10 +710,7 @@ export const startCpuProfile = async ({
       targetType: captured.targetInfo.type,
       url: captured.targetInfo.url,
     }))
-    await writeFile(
-      join(outputPath, 'manifest.json'),
-      `${JSON.stringify({ profiles }, null, 2)}\n`,
-    )
+    await writeFile(join(outputPath, 'manifest.json'), `${JSON.stringify({ profiles }, null, 2)}\n`)
     connection.close()
     return {
       analysis,

@@ -2792,8 +2792,7 @@ export const replayPatches = [
   },
   {
     type: 1,
-    value:
-      'https://registry.npmjs.org/@altano/repository-tools/-/repository-tools-2.0.3.tgz',
+    value: 'https://registry.npmjs.org/@altano/repository-tools/-/repository-tools-2.0.3.tgz',
   },
   {
     type: 8,
@@ -2873,8 +2872,7 @@ export const replayPatches = [
   },
   {
     type: 1,
-    value:
-      'sha512-cSR/ZYDF6Wp9OeAJMyLYYN1GenAAhV17W+w38ELP+3c5Ltsy9jkkCymi33nz/qnXyef3n6Fbr1h2yt3dvUN5sQ==',
+    value: 'sha512-cSR/ZYDF6Wp9OeAJMyLYYN1GenAAhV17W+w38ELP+3c5Ltsy9jkkCymi33nz/qnXyef3n6Fbr1h2yt3dvUN5sQ==',
   },
   {
     type: 8,
@@ -3438,8 +3436,7 @@ export const replayPatches = [
   },
   {
     type: 1,
-    value:
-      'https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.7.tgz',
+    value: 'https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.7.tgz',
   },
   {
     type: 8,
@@ -3529,8 +3526,7 @@ export const replayPatches = [
   },
   {
     type: 1,
-    value:
-      'sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==',
+    value: 'sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==',
   },
   {
     type: 8,

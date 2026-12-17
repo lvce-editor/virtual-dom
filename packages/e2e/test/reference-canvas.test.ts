@@ -1,8 +1,6 @@
 import { expect, test } from '../src/fixtures.ts'
 
-test('reference canvas reflects dimensions without selecting a drawing context', async ({
-  page,
-}) => {
+test('reference canvas reflects dimensions without selecting a drawing context', async ({ page }) => {
   await page.goto('/diff/reference-canvas.html')
   const canvas = page.locator('#scene')
   const pixel = page.locator('#pixel')

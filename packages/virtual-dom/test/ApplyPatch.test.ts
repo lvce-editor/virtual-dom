@@ -140,16 +140,7 @@ test('text change of nested node', () => {
 test('text change with multiple navigations', () => {
   const patches: readonly Patch[] = [
     {
-      navigations: [
-        PatchType.NavigateChild,
-        0,
-        PatchType.NavigateChild,
-        0,
-        PatchType.NavigateParent,
-        0,
-        PatchType.NavigateSibling,
-        1,
-      ],
+      navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0, PatchType.NavigateParent, 0, PatchType.NavigateSibling, 1],
       type: PatchType.MultiNavigation,
     },
     {
@@ -378,9 +369,7 @@ test('remove and add node', () => {
   expect($Root.children).toHaveLength(2)
   expect($Root.firstElementChild).toBeInstanceOf(HTMLDivElement)
   expect($Root.firstElementChild?.children).toHaveLength(1)
-  expect($Root.firstElementChild?.firstElementChild).toBeInstanceOf(
-    HTMLSpanElement,
-  )
+  expect($Root.firstElementChild?.firstElementChild).toBeInstanceOf(HTMLSpanElement)
   expect($Root.lastElementChild).toBeInstanceOf(HTMLDivElement)
 })
 
@@ -431,9 +420,7 @@ test('multiple changes', () => {
   expect($Root.children).toHaveLength(2)
   expect($Root.firstElementChild).toBeInstanceOf(HTMLDivElement)
   expect($Root.firstElementChild?.children).toHaveLength(1)
-  expect($Root.firstElementChild?.firstElementChild).toBeInstanceOf(
-    HTMLSpanElement,
-  )
+  expect($Root.firstElementChild?.firstElementChild).toBeInstanceOf(HTMLSpanElement)
   expect($Root.lastElementChild).toBeInstanceOf(HTMLSpanElement)
 })
 
@@ -558,9 +545,7 @@ test('navigate sibling after extra root navigation', () => {
 
   ApplyPatch.applyPatch($Root, patches)
 
-  expect($Root.querySelector(':scope .QuickPickStatus')?.textContent).toBe(
-    'No Results',
-  )
+  expect($Root.querySelector(':scope .QuickPickStatus')?.textContent).toBe('No Results')
   expect($Root.querySelectorAll(':scope .QuickPickItem')).toHaveLength(1)
   expect($Root.querySelector(':scope .ListItems')?.childNodes).toHaveLength(1)
 })
@@ -582,9 +567,7 @@ test('navigate sibling out of range', () => {
   $Child.append(document.createTextNode('test'))
   $Root.append($Child)
 
-  const consoleErrorSpy = jest
-    .spyOn(console, 'error')
-    .mockImplementation(() => {})
+  const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
 
   ApplyPatch.applyPatch($Root, patches)
 

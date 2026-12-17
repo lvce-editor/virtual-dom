@@ -3,10 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Real-world CPU profile analysis for the LVCE virtual DOM"
-    />
+    <meta name="description" content="Real-world CPU profile analysis for the LVCE virtual DOM" />
     <title>LVCE Virtual DOM real-world benchmark</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -20,33 +17,17 @@
         </div>
         <div class="hero-links">
           <a class="json-link" href="../">Synthetic benchmark</a>
-          <a class="json-link" href="../detailed-benchmark/">
-            Explorer profile
-          </a>
-          <a class="json-link" href="../activity-bar-benchmark/">
-            Activity bar profile
-          </a>
-          <a class="json-link" href="../about-view-benchmark/">
-            About profile
-          </a>
-          <a class="json-link" href="../title-bar-benchmark/">
-            Title bar profile
-          </a>
-          <a class="json-link" href="../renderer-message-benchmark/">
-            Renderer messages
-          </a>
-          <a class="json-link" href="./profiles/manifest.json">
-            CPU profiles
-          </a>
+          <a class="json-link" href="../detailed-benchmark/"> Explorer profile </a>
+          <a class="json-link" href="../activity-bar-benchmark/"> Activity bar profile </a>
+          <a class="json-link" href="../about-view-benchmark/"> About profile </a>
+          <a class="json-link" href="../title-bar-benchmark/"> Title bar profile </a>
+          <a class="json-link" href="../renderer-message-benchmark/"> Renderer messages </a>
+          <a class="json-link" href="./profiles/manifest.json"> CPU profiles </a>
           <a class="json-link" href="./benchmark-results.json">Raw analysis</a>
         </div>
       </header>
 
-      <section
-        class="metadata"
-        id="metadata"
-        aria-label="Run metadata"
-      ></section>
+      <section class="metadata" id="metadata" aria-label="Run metadata"></section>
 
       <section class="panel">
         <div class="panel-heading">
@@ -132,16 +113,11 @@
         <p class="eyebrow">Methodology</p>
         <h2>What is included</h2>
         <p>
-          The Chrome DevTools Protocol records one continuous V8 CPU profile for
-          the page and every worker while <code>/tests/_all.html</code> runs the
-          suite without reloading the page between tests. By default, this is
-          repeated in five fresh browser profiles. The analysis attributes each
-          sample to its leaf function, reconstructs parent stacks for inclusive
-          time, and keeps functions whose source URL or function name belongs to
-          the virtual DOM implementation. Native browser work such as
-          <code>document.createElement</code> can contribute to a virtual DOM
-          caller's inclusive time, but is intentionally absent from the filtered
-          JavaScript hotspot list.
+          The Chrome DevTools Protocol records one continuous V8 CPU profile for the page and every worker while <code>/tests/_all.html</code> runs
+          the suite without reloading the page between tests. By default, this is repeated in five fresh browser profiles. The analysis attributes
+          each sample to its leaf function, reconstructs parent stacks for inclusive time, and keeps functions whose source URL or function name
+          belongs to the virtual DOM implementation. Native browser work such as <code>document.createElement</code> can contribute to a virtual DOM
+          caller's inclusive time, but is intentionally absent from the filtered JavaScript hotspot list.
         </p>
       </section>
     </main>

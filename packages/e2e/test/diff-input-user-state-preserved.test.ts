@@ -1,8 +1,6 @@
 import { test, expect } from '../src/fixtures.ts'
 
-test('diff - input user state is preserved across unrelated patches', async ({
-  page,
-}) => {
+test('diff - input user state is preserved across unrelated patches', async ({ page }) => {
   await page.goto('/diff/input-user-state-preserved.html')
 
   await page.waitForFunction(() => {

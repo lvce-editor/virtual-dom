@@ -19,19 +19,11 @@ type PackageBuildTsConfig = {
   include: string[]
 }
 
-export const getPackageBuildTsConfigPath = ({
-  packageName,
-}: {
-  packageName: PackageName
-}): string => {
+export const getPackageBuildTsConfigPath = ({ packageName }: { packageName: PackageName }): string => {
   return posix.join('.tmp', `build-${packageName}.tsconfig.json`)
 }
 
-export const getPackageBuildTsConfig = ({
-  packageName,
-}: {
-  packageName: PackageName
-}): PackageBuildTsConfig => {
+export const getPackageBuildTsConfig = ({ packageName }: { packageName: PackageName }): PackageBuildTsConfig => {
   return {
     extends: `../packages/${packageName}/tsconfig.json`,
     compilerOptions: {
@@ -47,31 +39,20 @@ export const getPackageBuildTsConfig = ({
   }
 }
 
-export const buildPackage = async ({
-  packageName,
-}: {
-  packageName: PackageName
-}): Promise<void> => {
+export const buildPackage = async ({ packageName }: { packageName: PackageName }): Promise<void> => {
   await mkdir(join(root, 'dist', packageName, 'dist'), { recursive: true })
   await mkdir(join(root, '.tmp'), { recursive: true })
 
   const tsConfigPath = getPackageBuildTsConfigPath({ packageName })
   const tsConfig = getPackageBuildTsConfig({ packageName })
 
-  await writeFile(
-    join(root, tsConfigPath),
-    JSON.stringify(tsConfig, null, 2) + '\n',
-  )
+  await writeFile(join(root, tsConfigPath), JSON.stringify(tsConfig, null, 2) + '\n')
 
   try {
-    const { exitCode, stderr, stdout } = await execa(
-      'npx',
-      ['tsc', '--project', tsConfigPath],
-      {
-        cwd: root,
-        reject: false,
-      },
-    )
+    const { exitCode, stderr, stdout } = await execa('npx', ['tsc', '--project', tsConfigPath], {
+      cwd: root,
+      reject: false,
+    })
 
     if (exitCode) {
       throw new Error(`Failed to build ${packageName}\n${stderr || stdout}`)

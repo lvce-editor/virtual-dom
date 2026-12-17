@@ -24,16 +24,10 @@ export interface Sequence {
 
 export const element = (
   tag: string,
-  ...[children = [], props = {}]: readonly [
-    children?: readonly (Tree | string)[],
-    props?: Tree['props'],
-  ]
+  ...[children = [], props = {}]: readonly [children?: readonly (Tree | string)[], props?: Tree['props']]
 ): Tree => ({ tag, children, props })
 
-export const runSequence = async (
-  page: Page,
-  sequence: Sequence,
-): Promise<unknown> => {
+export const runSequence = async (page: Page, sequence: Sequence): Promise<unknown> => {
   // The synchronous module fixture is evaluated before navigation's load event.
   await page.goto('/diff/edge-case-sequences.html')
 

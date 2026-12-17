@@ -1,8 +1,4 @@
-import {
-  applyPatch,
-  renderInto,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { applyPatch, renderInto, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 import { setProps } from '/dist/virtual-dom/dist/parts/VirtualDomElementProps/VirtualDomElementProps.js'
 import { AriaRoles, diffTree } from '/dist/virtual-dom-worker/dist/index.js'
 
@@ -33,34 +29,8 @@ const adjectives = [
   'expensive',
   'fancy',
 ]
-const colours = [
-  'red',
-  'yellow',
-  'blue',
-  'green',
-  'pink',
-  'brown',
-  'purple',
-  'brown',
-  'white',
-  'black',
-  'orange',
-]
-const nouns = [
-  'table',
-  'chair',
-  'house',
-  'bbq',
-  'desk',
-  'car',
-  'pony',
-  'cookie',
-  'sandwich',
-  'burger',
-  'pizza',
-  'mouse',
-  'keyboard',
-]
+const colours = ['red', 'yellow', 'blue', 'green', 'pink', 'brown', 'purple', 'brown', 'white', 'black', 'orange']
+const nouns = ['table', 'chair', 'house', 'bbq', 'desk', 'car', 'pony', 'cookie', 'sandwich', 'burger', 'pizza', 'mouse', 'keyboard']
 
 const scenarioNames = new Map([
   ['create-1k', 'Create 1,000 rows'],
@@ -138,9 +108,7 @@ let benchmarkElements = []
 let scenarioContext = {}
 
 const makeLabel = (id) => {
-  return `${adjectives[id % adjectives.length]} ${
-    colours[(id * 7) % colours.length]
-  } ${nouns[(id * 13) % nouns.length]}`
+  return `${adjectives[id % adjectives.length]} ${colours[(id * 7) % colours.length]} ${nouns[(id * 13) % nouns.length]}`
 }
 
 const makeRows = (count, start = 1) => {
@@ -218,10 +186,7 @@ const reset = (id) => {
     rows = []
     currentDom = undefined
     $root.replaceChildren()
-    benchmarkElements =
-      id === 'set-props-10k'
-        ? Array.from({ length: 10_000 }, () => document.createElement('div'))
-        : []
+    benchmarkElements = id === 'set-props-10k' ? Array.from({ length: 10_000 }, () => document.createElement('div')) : []
     return
   }
   switch (id) {
@@ -300,27 +265,13 @@ const verify = (id) => {
     case 'replace-1k':
       return $rows.length === 1_000
     case 'partial-update':
-      return (
-        $rows.length === 1_000 &&
-        $rows[0].querySelector('.row-label').textContent.endsWith(' !!!')
-      )
+      return $rows.length === 1_000 && $rows[0].querySelector('.row-label').textContent.endsWith(' !!!')
     case 'select-row':
-      return (
-        $rows.length === 1_000 &&
-        $root.querySelectorAll('tr.danger').length === 1 &&
-        rows[1].id === scenarioContext.selectedId
-      )
+      return $rows.length === 1_000 && $root.querySelectorAll('tr.danger').length === 1 && rows[1].id === scenarioContext.selectedId
     case 'swap-rows':
-      return (
-        $rows.length === 1_000 &&
-        rows[1].id === scenarioContext.secondId &&
-        rows[998].id === scenarioContext.firstId
-      )
+      return $rows.length === 1_000 && rows[1].id === scenarioContext.secondId && rows[998].id === scenarioContext.firstId
     case 'remove-row':
-      return (
-        $rows.length === 999 &&
-        !rows.some((row) => row.id === scenarioContext.removedId)
-      )
+      return $rows.length === 999 && !rows.some((row) => row.id === scenarioContext.removedId)
     case 'create-10k':
       return $rows.length === 10_000
     case 'append-1k':
@@ -331,14 +282,10 @@ const verify = (id) => {
       return (
         benchmarkElements.length === 10_000 &&
         benchmarkElements[9_999].className === microScenarioProps.className &&
-        benchmarkElements[9_999].getAttribute('role') ===
-          microScenarioProps.role
+        benchmarkElements[9_999].getAttribute('role') === microScenarioProps.role
       )
     case 'create-elements-10k':
-      return (
-        benchmarkElements.length === 10_000 &&
-        benchmarkElements[9_999] instanceof HTMLDivElement
-      )
+      return benchmarkElements.length === 10_000 && benchmarkElements[9_999] instanceof HTMLDivElement
     default:
       return false
   }

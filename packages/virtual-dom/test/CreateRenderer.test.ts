@@ -50,21 +50,12 @@ test('bounds each cache and ignores repeated disposal', () => {
   renderer.dispose(root)
   renderer.dispose(root)
   const next = renderer.render([div, text, div, text])
-  expect(
-    [...next.children].filter((element) => oldElements.includes(element)),
-  ).toHaveLength(1)
-  expect(
-    [...next.children].filter((element) =>
-      oldTexts.includes(element.firstChild),
-    ),
-  ).toHaveLength(1)
+  expect([...next.children].filter((element) => oldElements.includes(element))).toHaveLength(1)
+  expect([...next.children].filter((element) => oldTexts.includes(element.firstChild))).toHaveLength(1)
 })
 
 test('cache is disabled by default and can be cleared explicitly', () => {
-  for (const renderer of [
-    createRenderer(),
-    createRenderer({ cache: { dom: 1, text: 1 } }),
-  ]) {
+  for (const renderer of [createRenderer(), createRenderer({ cache: { dom: 1, text: 1 } })]) {
     const root = renderer.render([div, text])
     const element = root.firstChild
     renderer.dispose(root)
@@ -82,17 +73,12 @@ test('does not recycle stateful or unknown properties, or mismatched tags', () =
     const root = renderer.render([{ ...props, childCount: 0 }])
     const element = root.firstChild
     renderer.dispose(root)
-    expect(
-      renderer.render([{ type: props.type, childCount: 0 }]).firstChild,
-    ).not.toBe(element)
+    expect(renderer.render([{ type: props.type, childCount: 0 }]).firstChild).not.toBe(element)
   }
   const root = renderer.render([{ ...div, childCount: 0 }])
   const element = root.firstChild
   renderer.dispose(root)
-  expect(
-    renderer.render([{ type: VirtualDomElements.Span, childCount: 0 }])
-      .firstChild,
-  ).not.toBe(element)
+  expect(renderer.render([{ type: VirtualDomElements.Span, childCount: 0 }]).firstChild).not.toBe(element)
 })
 
 test('reference subtrees remain intact and are never cached', () => {
@@ -100,14 +86,10 @@ test('reference subtrees remain intact and are never cached', () => {
   const reference = document.createElement('div')
   reference.textContent = 'foreign'
   Instances.set(123, { state: { $Viewlet: reference } })
-  const root = renderer.render([
-    { type: VirtualDomElements.Reference, uid: 123, childCount: 0 },
-  ])
+  const root = renderer.render([{ type: VirtualDomElements.Reference, uid: 123, childCount: 0 }])
   renderer.dispose(root)
   expect(reference.textContent).toBe('foreign')
-  expect(renderer.render([{ ...div, childCount: 0 }]).firstChild).not.toBe(
-    reference,
-  )
+  expect(renderer.render([{ ...div, childCount: 0 }]).firstChild).not.toBe(reference)
 })
 
 test('renderInto disposes the previous tree before rendering the next tree', () => {

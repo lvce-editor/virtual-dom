@@ -26,11 +26,8 @@ export const getStatistics = (samples: readonly number[]): Statistics => {
     throw new Error('At least one benchmark sample is required')
   }
   const sorted = samples.toSorted((a, b) => a - b)
-  const mean =
-    samples.reduce((total, sample) => total + sample, 0) / samples.length
-  const variance =
-    samples.reduce((total, sample) => total + (sample - mean) ** 2, 0) /
-    samples.length
+  const mean = samples.reduce((total, sample) => total + sample, 0) / samples.length
+  const variance = samples.reduce((total, sample) => total + (sample - mean) ** 2, 0) / samples.length
 
   return {
     max: round(sorted.at(-1) ?? 0),

@@ -26,12 +26,7 @@ interface BenchmarkTestsOptions {
 }
 
 const getCommit = async (root: string): Promise<string> => {
-  const { stdout } = await execFileAsync('git', [
-    '-C',
-    root,
-    'rev-parse',
-    'HEAD',
-  ])
+  const { stdout } = await execFileAsync('git', ['-C', root, 'rev-parse', 'HEAD'])
   return stdout.trim()
 }
 
@@ -46,10 +41,7 @@ const getTestPath = async (root: string): Promise<string> => {
   }
 }
 
-const getLocalTests = async (
-  options: BenchmarkTestsOptions,
-  localPath: string,
-): Promise<BenchmarkTests> => {
+const getLocalTests = async (options: BenchmarkTestsOptions, localPath: string): Promise<BenchmarkTests> => {
   const root = resolve(localPath)
   const testPath = await getTestPath(root)
   return {
@@ -61,9 +53,7 @@ const getLocalTests = async (
   }
 }
 
-const downloadTests = async (
-  options: BenchmarkTestsOptions,
-): Promise<BenchmarkTests> => {
+const downloadTests = async (options: BenchmarkTestsOptions): Promise<BenchmarkTests> => {
   const ref = options.ref || options.defaultRef
   await rm(options.downloadRoot, { force: true, recursive: true })
   await mkdir(options.temporaryRoot, { recursive: true })
@@ -79,19 +69,11 @@ const downloadTests = async (
     options.repositoryUrl,
     options.downloadRoot,
   ])
-  await execFileAsync('git', [
-    '-C',
-    options.downloadRoot,
-    'sparse-checkout',
-    'set',
-    'packages/e2e',
-  ])
+  await execFileAsync('git', ['-C', options.downloadRoot, 'sparse-checkout', 'set', 'packages/e2e'])
   const testPath = join(options.downloadRoot, 'packages', 'e2e')
   const commit = await getCommit(options.downloadRoot)
   if (ref === options.defaultRef && commit !== options.defaultCommit) {
-    throw new Error(
-      `Expected ${options.id} ${options.defaultRef} to resolve to ${options.defaultCommit}, got ${commit}`,
-    )
+    throw new Error(`Expected ${options.id} ${options.defaultRef} to resolve to ${options.defaultCommit}, got ${commit}`)
   }
   return {
     commit,
@@ -102,9 +84,7 @@ const downloadTests = async (
   }
 }
 
-export const getBenchmarkTests = async (
-  options: BenchmarkTestsOptions,
-): Promise<BenchmarkTests> => {
+export const getBenchmarkTests = async (options: BenchmarkTestsOptions): Promise<BenchmarkTests> => {
   if (options.localPath) {
     return getLocalTests(options, options.localPath)
   }

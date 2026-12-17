@@ -12,7 +12,5 @@ test('diff - text node split', async ({ page }) => {
 
   // The expected output should have text nodes, not divs
   // Expected: <td class="TableCell"><span class="SearchHighlight">Abo</span>ut</td>
-  expect(innerHTML).toBe(
-    `<td class="TableCell"><span class="SearchHighlight">Abo</span>ut</td>`,
-  )
+  expect(innerHTML).toBe(`<td class="TableCell"><span class="SearchHighlight">Abo</span>ut</td>`)
 })

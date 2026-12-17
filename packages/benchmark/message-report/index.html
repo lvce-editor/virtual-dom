@@ -3,10 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Real-world renderer-worker virtual DOM message sizes"
-    />
+    <meta name="description" content="Real-world renderer-worker virtual DOM message sizes" />
     <title>LVCE Virtual DOM renderer message benchmark</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -17,8 +14,7 @@
           <p class="eyebrow">Real-world workload</p>
           <h1>Renderer message benchmark</h1>
           <p class="intro">
-            Virtual DOM calls received by renderer-process while the pinned
-            Activity Bar, Explorer, About, and Title Bar end-to-end suites run.
+            Virtual DOM calls received by renderer-process while the pinned Activity Bar, Explorer, About, and Title Bar end-to-end suites run.
           </p>
         </div>
         <nav>
@@ -87,14 +83,10 @@
         <p class="eyebrow">Methodology</p>
         <h2>What the byte count means</h2>
         <p>
-          The benchmark instruments the copied renderer-process bundle and
-          records only messages received from its dedicated Renderer Worker.
-          Chromium's DevTools Protocol returns a JSON-safe copy after
-          unsupported host objects such as <code>MessagePort</code> are removed.
-          The analysis extracts all direct and batched renderer commands, plus
-          the virtual DOM subset. It reports empty patch sets, repeated CSS, and
-          arrival intervals between render batches. Size is compact UTF-8 JSON,
-          a stable payload metric rather than an estimate of engine-specific
+          The benchmark instruments the copied renderer-process bundle and records only messages received from its dedicated Renderer Worker.
+          Chromium's DevTools Protocol returns a JSON-safe copy after unsupported host objects such as <code>MessagePort</code> are removed. The
+          analysis extracts all direct and batched renderer commands, plus the virtual DOM subset. It reports empty patch sets, repeated CSS, and
+          arrival intervals between render batches. Size is compact UTF-8 JSON, a stable payload metric rather than an estimate of engine-specific
           retained heap size.
         </p>
       </section>

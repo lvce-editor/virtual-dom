@@ -1,9 +1,4 @@
-import {
-  applyPatch,
-  renderInto,
-  setViewletInstance,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { applyPatch, renderInto, setViewletInstance, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 import { diffTree } from '/dist/virtual-dom-worker/dist/index.js'
 
 const PatchType = {
@@ -36,12 +31,8 @@ const flatten = (node) => [
   ...node.children.flatMap(flatten),
 ]
 
-const div = (children = [], properties = {}) =>
-  element(VirtualDomElements.Div, properties, children)
-const span = (value, properties = {}) =>
-  element(VirtualDomElements.Span, properties, [
-    element(VirtualDomElements.Text, { text: value }),
-  ])
+const div = (children = [], properties = {}) => element(VirtualDomElements.Div, properties, children)
+const span = (value, properties = {}) => element(VirtualDomElements.Span, properties, [element(VirtualDomElements.Text, { text: value })])
 
 const $container = document.getElementById('diff-container')
 
@@ -105,10 +96,7 @@ const applyPatchCases = {
   },
   'navigate-parent-detached': () => {
     const $node = document.createElement('div')
-    applyPatch($node, [
-      { type: PatchType.NavigateParent },
-      { type: PatchType.SetAttribute, key: 'id', value: 'changed' },
-    ])
+    applyPatch($node, [{ type: PatchType.NavigateParent }, { type: PatchType.SetAttribute, key: 'id', value: 'changed' }])
     return { id: $node.id, connected: $node.isConnected }
   },
   'reference-instance-missing': () => {
@@ -158,11 +146,7 @@ const renderCases = {
     }
   },
   'render-root-fragment': () => {
-    renderInto($container, [
-      text('before'),
-      ...flatten(span('middle')),
-      text('after'),
-    ])
+    renderInto($container, [text('before'), ...flatten(span('middle')), text('after')])
     return {
       html: $container.innerHTML,
       nodeTypes: [...$container.childNodes].map((node) => node.nodeType),
@@ -171,13 +155,7 @@ const renderCases = {
   'render-empty-text-boundaries': () => {
     renderInto(
       $container,
-      flatten(
-        div([
-          element(VirtualDomElements.Text, { text: '' }),
-          span('middle'),
-          element(VirtualDomElements.Text, { text: '' }),
-        ]),
-      ),
+      flatten(div([element(VirtualDomElements.Text, { text: '' }), span('middle'), element(VirtualDomElements.Text, { text: '' })])),
     )
     const $root = $container.firstChild
     return {
@@ -366,20 +344,14 @@ const diffCases = {
     }
   },
   'diff-text-empty-round-trip': () => {
-    let dom = flatten(
-      div([element(VirtualDomElements.Text, { text: 'value' })]),
-    )
+    let dom = flatten(div([element(VirtualDomElements.Text, { text: 'value' })]))
     renderInto($container, dom)
     const $root = $container.firstChild
-    const emptyDom = flatten(
-      div([element(VirtualDomElements.Text, { text: '' })]),
-    )
+    const emptyDom = flatten(div([element(VirtualDomElements.Text, { text: '' })]))
     applyPatch($root, diffTree(dom, emptyDom))
     const emptyChildCount = $root.childNodes.length
     dom = emptyDom
-    const restoredDom = flatten(
-      div([element(VirtualDomElements.Text, { text: 'restored' })]),
-    )
+    const restoredDom = flatten(div([element(VirtualDomElements.Text, { text: 'restored' })]))
     applyPatch($root, diffTree(dom, restoredDom))
     return {
       emptyChildCount,
@@ -389,10 +361,7 @@ const diffCases = {
   },
   'diff-append-root-to-fragment': () => {
     const initialDom = [...flatten(span('one')), ...flatten(span('two'))]
-    const updatedDom = [
-      ...initialDom,
-      ...flatten(span('three', { id: 'third-root' })),
-    ]
+    const updatedDom = [...initialDom, ...flatten(span('three', { id: 'third-root' }))]
     const patches = applyDiff(initialDom, updatedDom, true)
     return {
       patchCount: patches.length,
@@ -414,14 +383,8 @@ const diffCases = {
     }
   },
   'diff-replace-root-and-update-sibling': () => {
-    const initialDom = [
-      ...flatten(div([span('old')], { id: 'replace-me' })),
-      ...flatten(span('stable', { id: 'sibling', className: 'before' })),
-    ]
-    const updatedDom = [
-      ...flatten(span('new', { id: 'replacement' })),
-      ...flatten(span('stable', { id: 'sibling', className: 'after' })),
-    ]
+    const initialDom = [...flatten(div([span('old')], { id: 'replace-me' })), ...flatten(span('stable', { id: 'sibling', className: 'before' }))]
+    const updatedDom = [...flatten(span('new', { id: 'replacement' })), ...flatten(span('stable', { id: 'sibling', className: 'after' }))]
     const patches = applyDiff(initialDom, updatedDom, true)
     return { patchCount: patches.length, html: $container.innerHTML }
   },

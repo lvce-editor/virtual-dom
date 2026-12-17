@@ -101,9 +101,7 @@ const dispatchEvents = () => {
   $focusTarget.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
   $focusTarget.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
   $focusTarget.dispatchEvent(new FocusEvent('blur'))
-  $focusTarget.dispatchEvent(
-    new KeyboardEvent('keyup', { bubbles: true, key: 'Enter' }),
-  )
+  $focusTarget.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Enter' }))
   $focusTarget.dispatchEvent(new Event('selectionchange', { bubbles: true }))
 
   const $mouseTarget = document.getElementById('additional-mouse-target')

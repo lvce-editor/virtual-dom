@@ -6,7 +6,7 @@ export const setDragInfo = (id: string | number, data: IDragInfo): void => {
   dragInfos[id] = data
 }
 
-export const getDragInfo = (id: string | number): IDragInfo => {
+export const getDragInfo = (id: string | number): IDragInfo | undefined => {
   return dragInfos[id]
 }
 

@@ -1,10 +1,5 @@
 import { test, expect } from '../src/fixtures.ts'
-import {
-  element,
-  runSequence,
-  type Sequence,
-  type Tree,
-} from './edge-case-sequence-helper.ts'
+import { element, runSequence, type Sequence, type Tree } from './edge-case-sequence-helper.ts'
 
 const cases: readonly {
   readonly name: string
@@ -23,29 +18,14 @@ const cases: readonly {
   {
     name: 'distinguishes empty data values from removed data attributes',
     tag: 'Div',
-    props: [
-      { 'data-state': 'ready' },
-      { 'data-state': '' },
-      {},
-      { 'data-state': 'restored' },
-    ],
+    props: [{ 'data-state': 'ready' }, { 'data-state': '' }, {}, { 'data-state': 'restored' }],
     read: { selector: '#target', attributes: ['data-state'] },
-    expected: [
-      { 'data-state': 'ready' },
-      { 'data-state': '' },
-      { 'data-state': null },
-      { 'data-state': 'restored' },
-    ],
+    expected: [{ 'data-state': 'ready' }, { 'data-state': '' }, { 'data-state': null }, { 'data-state': 'restored' }],
   },
   {
     name: 'round-trips false and zero data values',
     tag: 'Div',
-    props: [
-      { 'data-count': 1, 'data-active': true },
-      { 'data-count': 0, 'data-active': false },
-      {},
-      { 'data-count': 2, 'data-active': true },
-    ],
+    props: [{ 'data-count': 1, 'data-active': true }, { 'data-count': 0, 'data-active': false }, {}, { 'data-count': 2, 'data-active': true }],
     read: { selector: '#target', attributes: ['data-count', 'data-active'] },
     expected: [
       { 'data-count': '1', 'data-active': 'true' },
@@ -77,11 +57,7 @@ const cases: readonly {
   {
     name: 'removes and restores mapped ARIA ID references',
     tag: 'Div',
-    props: [
-      { ariaLabelledBy: 'first second', ariaDescribedBy: 'help' },
-      {},
-      { ariaLabelledBy: 'third', ariaDescribedBy: 'details' },
-    ],
+    props: [{ ariaLabelledBy: 'first second', ariaDescribedBy: 'help' }, {}, { ariaLabelledBy: 'third', ariaDescribedBy: 'details' }],
     read: {
       selector: '#target',
       attributes: ['aria-labelledby', 'aria-describedby'],
@@ -122,12 +98,7 @@ const cases: readonly {
   {
     name: 'changes width units through zero and removal while preserving height',
     tag: 'Div',
-    props: [
-      { width: 20, height: 10 },
-      { width: 0, height: 10 },
-      { height: 10 },
-      { width: '50%', height: 10 },
-    ],
+    props: [{ width: 20, height: 10 }, { width: 0, height: 10 }, { height: 10 }, { width: '50%', height: 10 }],
     read: { selector: '#target', properties: ['style.width', 'style.height'] },
     expected: [
       { 'style.width': '20px', 'style.height': '10px' },
@@ -139,11 +110,7 @@ const cases: readonly {
   {
     name: 'removes all inline styles before applying a different declaration',
     tag: 'Div',
-    props: [
-      { style: 'color: red; padding-left: 4px' },
-      {},
-      { style: 'color: blue' },
-    ],
+    props: [{ style: 'color: red; padding-left: 4px' }, {}, { style: 'color: blue' }],
     read: {
       selector: '#target',
       properties: ['style.color', 'style.paddingLeft'],
@@ -157,11 +124,7 @@ const cases: readonly {
   {
     name: 'preserves case-sensitive SVG attributes across removal and restoration',
     tag: 'Svg',
-    props: [
-      { viewBox: '0 0 10 10', preserveAspectRatio: 'xMinYMin meet' },
-      {},
-      { viewBox: '0 0 20 30', preserveAspectRatio: 'none' },
-    ],
+    props: [{ viewBox: '0 0 10 10', preserveAspectRatio: 'xMinYMin meet' }, {}, { viewBox: '0 0 20 30', preserveAspectRatio: 'none' }],
     read: {
       selector: '#target',
       attributes: ['viewBox', 'preserveAspectRatio'],
@@ -190,13 +153,9 @@ const cases: readonly {
 for (const scenario of cases) {
   test(`diff attribute sequence - ${scenario.name}`, async ({ page }) => {
     const result = await runSequence(page, {
-      trees: scenario.props.map((props) =>
-        element('Div', [element(scenario.tag, [], { id: 'target', ...props })]),
-      ),
+      trees: scenario.props.map((props) => element('Div', [element(scenario.tag, [], { id: 'target', ...props })])),
       read: scenario.read,
     })
-    expect(result).toEqual(
-      scenario.expected.map((snapshot) => ({ sameNode: true, ...snapshot })),
-    )
+    expect(result).toEqual(scenario.expected.map((snapshot) => ({ sameNode: true, ...snapshot })))
   })
 }

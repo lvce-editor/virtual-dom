@@ -47,10 +47,7 @@ test.each([
   [VirtualDomElements.Path, 'path'],
   [VirtualDomElements.Circle, 'circle'],
 ])('render - creates SVG element %s as <%s>', (type, tagName) => {
-  const result = VirtualDomElement.render(
-    { childCount: 0, type },
-    {},
-  ) as Element
+  const result = VirtualDomElement.render({ childCount: 0, type }, {}) as Element
 
   expect(result.namespaceURI).toBe('http://www.w3.org/2000/svg')
   expect(result.nodeName.toLowerCase()).toBe(tagName)

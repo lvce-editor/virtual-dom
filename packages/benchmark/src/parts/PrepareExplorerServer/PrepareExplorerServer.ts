@@ -2,16 +2,11 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getStaticCommitRoot } from '../StaticServerPaths/StaticServerPaths.ts'
 
-const resetReplacementRegex =
-  /await invoke(?:\$\w+)?\('FileSystem\.mkdir', 'memfs:\/\/\/workspace'\);/
-const resetRemovalOccurrenceRegex =
-  /(^[ \t]*)await (invoke(?:\$\w+)?)\('FileSystem\.remove', 'memfs:\/\/\/workspace'\);/m
-const resetOccurrenceRegex =
-  /(^[ \t]*)await (invoke(?:\$\w+)?)\('Layout\.reset'\);/m
-const workspaceSetPathReplacementRegex =
-  /await invoke(?:\$\w+)?\('FileSystem\.mkdir', path\);/
-const workspaceSetPathOccurrenceRegex =
-  /(^[ \t]*const setPath = async path => \{\n)([ \t]*)await (invoke(?:\$\w+)?)\('Workspace\.setPath', path\);/m
+const resetReplacementRegex = /await invoke(?:\$\w+)?\('FileSystem\.mkdir', 'memfs:\/\/\/workspace'\);/
+const resetRemovalOccurrenceRegex = /(^[ \t]*)await (invoke(?:\$\w+)?)\('FileSystem\.remove', 'memfs:\/\/\/workspace'\);/m
+const resetOccurrenceRegex = /(^[ \t]*)await (invoke(?:\$\w+)?)\('Layout\.reset'\);/m
+const workspaceSetPathReplacementRegex = /await invoke(?:\$\w+)?\('FileSystem\.mkdir', path\);/
+const workspaceSetPathOccurrenceRegex = /(^[ \t]*const setPath = async path => \{\n)([ \t]*)await (invoke(?:\$\w+)?)\('Workspace\.setPath', path\);/m
 
 export const addExplorerResetHook = (content: string): string => {
   if (resetReplacementRegex.test(content)) {
@@ -20,11 +15,7 @@ export const addExplorerResetHook = (content: string): string => {
   const removalMatch = resetRemovalOccurrenceRegex.exec(content)
   const removalIndent = removalMatch?.[1]
   const removalInvoke = removalMatch?.[2]
-  if (
-    removalMatch &&
-    removalIndent !== undefined &&
-    removalInvoke !== undefined
-  ) {
+  if (removalMatch && removalIndent !== undefined && removalInvoke !== undefined) {
     const resetWorkspace = `${removalMatch[0]}
 ${removalIndent}await ${removalInvoke}('FileSystem.mkdir', 'memfs:///workspace');`
     return content.replace(removalMatch[0], () => resetWorkspace)
@@ -61,13 +52,7 @@ ${indent}await ${invoke}('Workspace.setPath', path);`
 
 const getTestWorkerPath = async (): Promise<string> => {
   const staticCommitRoot = await getStaticCommitRoot()
-  return join(
-    staticCommitRoot,
-    'packages',
-    'test-worker',
-    'dist',
-    'testWorkerMain.js',
-  )
+  return join(staticCommitRoot, 'packages', 'test-worker', 'dist', 'testWorkerMain.js')
 }
 
 export const prepareExplorerServer = async (): Promise<void> => {

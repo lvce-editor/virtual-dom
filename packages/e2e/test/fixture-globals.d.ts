@@ -102,15 +102,7 @@ declare global {
       clipboardFileName: unknown
       pasteTextArgs: unknown
       pasteDefaultPrevented: boolean
-      dropIdType:
-        | 'string'
-        | 'number'
-        | 'bigint'
-        | 'boolean'
-        | 'symbol'
-        | 'undefined'
-        | 'object'
-        | 'function'
+      dropIdType: 'string' | 'number' | 'bigint' | 'boolean' | 'symbol' | 'undefined' | 'object' | 'function'
       dropSessionFileName: unknown
       dropSessionItemCount: unknown
       dropSessionText: unknown

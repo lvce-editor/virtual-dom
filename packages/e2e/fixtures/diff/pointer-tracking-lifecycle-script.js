@@ -1,9 +1,5 @@
 import { applyDiff, createCaseRoot, text } from './broad-test-helpers.js'
-import {
-  registerEventListeners,
-  setIpc,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { registerEventListeners, setIpc, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const commands = []
 const pointerCaptureIds = []

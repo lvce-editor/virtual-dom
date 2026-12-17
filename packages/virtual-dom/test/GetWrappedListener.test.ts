@@ -21,25 +21,12 @@ const mockNameAnonymousFunction = {
   nameAnonymousFunction: jest.fn(),
 }
 
-jest.unstable_mockModule(
-  '../src/parts/ComponentUid/ComponentUid.ts',
-  () => mockComponentUid,
-)
-jest.unstable_mockModule(
-  '../src/parts/IpcState/IpcState.ts',
-  () => mockIpcState,
-)
-jest.unstable_mockModule(
-  '../src/parts/ListenerCache/ListenerCache.ts',
-  () => mockListenerCache,
-)
-jest.unstable_mockModule(
-  '../src/parts/NameAnonymousFunction/NameAnonymousFunction.ts',
-  () => mockNameAnonymousFunction,
-)
+jest.unstable_mockModule('../src/parts/ComponentUid/ComponentUid.ts', () => mockComponentUid)
+jest.unstable_mockModule('../src/parts/IpcState/IpcState.ts', () => mockIpcState)
+jest.unstable_mockModule('../src/parts/ListenerCache/ListenerCache.ts', () => mockListenerCache)
+jest.unstable_mockModule('../src/parts/NameAnonymousFunction/NameAnonymousFunction.ts', () => mockNameAnonymousFunction)
 
-const { getWrappedListener } =
-  await import('../src/parts/GetWrappedListener/GetWrappedListener.ts')
+const { getWrappedListener } = await import('../src/parts/GetWrappedListener/GetWrappedListener.ts')
 
 test('getWrappedListener - returns original listener when returnValue is false', () => {
   const originalListener = jest.fn()
