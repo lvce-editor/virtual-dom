@@ -148,13 +148,10 @@ const runBenchmarkOnce = async ({
     await rm(browserProfilePath, { force: true, recursive: true })
   }
 
-  if (!captureResult) {
-    throw new Error(`Chrome CPU profiles were not captured for run ${index}`)
-  }
   const { analysis } = captureResult
   return {
     analysis,
-    browserVersion: browserVersion ?? 'unknown',
+    browserVersion,
     capture: {
       detachedTargetCount: captureResult.detachedTargetCount,
     },
@@ -171,7 +168,7 @@ const runBenchmarkOnce = async ({
 
 const selectRepresentativeRun = (runs: readonly DetailedBenchmarkRun[]): DetailedBenchmarkRun => {
   const sorted = runs.toSorted((left, right) => left.virtualDomShare - right.virtualDomShare)
-  const selected = sorted[Math.floor(sorted.length / 2)]
+  const selected = sorted.at(Math.floor(sorted.length / 2))
   if (!selected) {
     throw new Error('At least one detailed benchmark run is required')
   }
@@ -221,7 +218,7 @@ export const runDetailedBenchmark = async (options: DetailedBenchmarkOptions): P
   const durationStatistics = getStatistics(runs.map((run) => run.summary.duration))
   const commit = await getGitValue(['rev-parse', 'HEAD'])
   const branch = await getGitValue(['rev-parse', '--abbrev-ref', 'HEAD'])
-  const cpu = cpus()[0]
+  const cpu = cpus().at(0)
   const report = {
     analysis: representativeRun.analysis,
     branch,

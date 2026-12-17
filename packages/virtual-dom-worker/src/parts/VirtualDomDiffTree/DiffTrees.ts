@@ -115,14 +115,13 @@ const diffChildren = (
   const indicesToRemove: number[] = []
 
   for (let i = 0; i < maxLength; i++) {
-    const oldNode = oldChildren[i]
-    const newNode = newChildren[i]
-
-    if (!oldNode && !newNode) {
-      continue
-    }
+    const oldNode = oldChildren.at(i)
+    const newNode = newChildren.at(i)
 
     if (!oldNode) {
+      if (!newNode) {
+        continue
+      }
       currentChildIndex = navigateToParent(patches, currentChildIndex)
       addTree(newNode, patches)
       continue

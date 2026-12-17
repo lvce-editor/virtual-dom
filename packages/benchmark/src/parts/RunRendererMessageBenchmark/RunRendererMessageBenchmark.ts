@@ -215,7 +215,7 @@ const run = async (): Promise<void> => {
     total.rendererCommands += result.messages.rendererCommands.count
     total.virtualDom += result.messages.virtualDom.count
   }
-  const cpu = cpus()[0]
+  const cpu = cpus().at(0)
   const report = {
     branch: await getGitValue(['rev-parse', '--abbrev-ref', 'HEAD']),
     commit: await getGitValue(['rev-parse', 'HEAD']),

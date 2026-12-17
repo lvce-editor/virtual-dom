@@ -117,10 +117,12 @@ const getTargetName = (event: Readonly<SerializableEvent>): string => {
   if (target.name) {
     return target.name
   }
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- event.target is not always an Element at runtime (document, window, text nodes)
   const namedTarget = target.closest?.<NamedEventTarget>('[name]') || target.parentElement?.closest?.<NamedEventTarget>('[name]')
   if (event.currentTarget?.contains && namedTarget !== event.currentTarget && !event.currentTarget.contains(namedTarget ?? null)) {
     return ''
   }
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- event.target is not always an Element at runtime (document, window, text nodes)
   return namedTarget?.getAttribute?.('name') || namedTarget?.name || ''
 }
 

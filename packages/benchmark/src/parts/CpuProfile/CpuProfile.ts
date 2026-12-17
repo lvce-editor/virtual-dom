@@ -399,7 +399,7 @@ const analyzeSample = ({
   readonly parents: ReadonlyMap<number, number>
 }): SampleAnalysis => {
   const stack = getStack(nodes, parents, leafId)
-  const leaf = stack[0]
+  const leaf = stack.at(0)
   if (!leaf) {
     return {
       processed: false,

@@ -14,8 +14,6 @@ export const ensureBuild = async (): Promise<void> => {
     await access(virtualDomWorkerDist)
     await access(virtualDomDist)
   } catch {
-    throw new Error(
-      `Build files not found. Please run 'npm run build' first.\n` + `Expected files:\n` + `  - ${virtualDomWorkerDist}\n` + `  - ${virtualDomDist}`,
-    )
+    throw new Error(`Build files not found. Please run 'npm run build' first.\nExpected files:\n  - ${virtualDomWorkerDist}\n  - ${virtualDomDist}`)
   }
 }

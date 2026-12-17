@@ -40,7 +40,7 @@ test('rememberFocus - restores event handling when rendering throws', () => {
   const $Viewlet = document.createElement('div')
 
   try {
-    expect(() => rememberFocus($Viewlet, [], {}, 1)).toThrow()
+    expect(() => rememberFocus($Viewlet, [], {}, 1)).toThrow('Object.defineProperty called on non-object')
     expect(EventState.enabled()).toBe(false)
   } finally {
     EventState.stopIgnore()

@@ -35,7 +35,7 @@ export const setText = ($Element: Text, value: string): void => {
 }
 
 export const removeChild = ($Element: HTMLElement, index: number): void => {
-  const $Child = $Element.childNodes[index]
+  const $Child = $Element.childNodes[index] as ChildNode | undefined
   if ($Child) {
     $Child.remove()
   }

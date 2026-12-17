@@ -160,7 +160,9 @@ const runBenchmark = async ({
       process.stdout.write(`Run ${repeat}: benchmarking ${scenario.name}... `)
       await page.goto(serverUrl, { waitUntil: 'networkidle' })
       await page.waitForFunction(() => {
-        return typeof globalThis.virtualDomBenchmark?.run === 'function'
+        // The benchmark global is only defined once the page script has loaded.
+        const { virtualDomBenchmark } = globalThis as { virtualDomBenchmark?: typeof globalThis.virtualDomBenchmark }
+        return typeof virtualDomBenchmark?.run === 'function'
       })
 
       for (let index = 0; index < warmupIterations; index++) {
@@ -250,7 +252,7 @@ const main = async (): Promise<void> => {
 
     const commit = await getGitValue(['rev-parse', 'HEAD'])
     const branch = await getGitValue(['rev-parse', '--abbrev-ref', 'HEAD'])
-    const cpu = cpus()[0]
+    const cpu = cpus().at(0)
     const report = {
       schemaVersion: 2,
       title: 'LVCE Virtual DOM benchmark',

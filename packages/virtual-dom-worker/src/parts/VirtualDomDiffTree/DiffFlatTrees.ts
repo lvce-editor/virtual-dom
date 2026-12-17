@@ -35,7 +35,7 @@ class FlatTreeDiff {
     let { newIndex } = this
     let remaining = 1
     while (remaining > 0) {
-      const oldNode = this.oldNodes[oldIndex]
+      const oldNode = this.oldNodes[oldIndex] as VirtualDomNode | undefined
       if (!oldNode || oldNode !== this.newNodes[newIndex]) {
         return false
       }

@@ -89,7 +89,8 @@ const setPixelStyle = ($Element: HTMLElement, key: string, value: unknown): void
   $Element.style[key] = typeof value === 'number' ? `${value}px` : (value as string)
 }
 
-const setEventProp = ($Element: VirtualDomElement, key: string, value: unknown, eventMap: EventMap, newEventMap?: EventMap): void => {
+// eventMap can be missing when callers render without event handlers.
+const setEventProp = ($Element: VirtualDomElement, key: string, value: unknown, eventMap: EventMap | undefined, newEventMap?: EventMap): void => {
   if (!eventMap || !value) {
     return
   }

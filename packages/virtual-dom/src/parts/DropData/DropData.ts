@@ -17,7 +17,7 @@ export interface RetainedDropFileItem {
 
 export type RetainedDropItem = RetainedDropFileItem | RetainedDropStringItem
 
-const state: Record<number, readonly RetainedDropItem[]> = Object.create(null)
+const state: Record<number, readonly RetainedDropItem[] | undefined> = Object.create(null)
 
 const retainString = (item: DataTransferItem, index: number): RetainedDropStringItem => {
   const value = new Promise<string>((resolve) => {

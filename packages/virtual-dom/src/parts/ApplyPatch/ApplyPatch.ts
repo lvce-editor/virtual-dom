@@ -19,7 +19,7 @@ export interface ApplyPatchOptions {
 
 const handleNavigateChild = (state: ApplyState, index: number, nextPatchType: number | undefined): boolean => {
   const $Children = (state.current as HTMLElement).childNodes
-  const $Child = $Children[index]
+  const $Child = $Children[index] as ChildNode | undefined
   if ($Child) {
     state.current = $Child
     return true
@@ -58,7 +58,7 @@ const handleNavigateSibling = (state: ApplyState, index: number, $Element: Node,
     })
     return false
   }
-  let $Sibling = $Parent.childNodes[index]
+  let $Sibling = $Parent.childNodes[index] as ChildNode | undefined
   if (!$Sibling && !state.hasAppliedMutation && state.current !== $Element) {
     $Sibling = $Element.childNodes[index]
   }

@@ -25,7 +25,8 @@ const getInputMap = ($Viewlet: HTMLElement): Record<string, string> => {
 const createHiddenContainer = (activeElement: Element | null | undefined, focused: string | null): HTMLDivElement => {
   const $Hidden = document.createElement('div')
   $Hidden.style.display = 'none'
-  if (focused && activeElement && document.body) {
+  // document.body is null until the body element has been parsed.
+  if (focused && activeElement && (document.body as HTMLElement | null)) {
     document.body.append($Hidden)
     $Hidden.append(activeElement)
   }
@@ -54,9 +55,7 @@ const restoreFocusedElement = ($Hidden: HTMLDivElement, $New: HTMLElement, focus
     return
   }
   updateAttributes($Previous, $NewFocused)
-  if ($NewFocused.childNodes) {
-    $Previous.replaceChildren(...$NewFocused.childNodes)
-  }
+  $Previous.replaceChildren(...$NewFocused.childNodes)
   $NewFocused.replaceWith($Previous)
 }
 
