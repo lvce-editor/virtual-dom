@@ -1,6 +1,4 @@
-export const getActiveElementInside = (
-  $Viewlet: HTMLElement | undefined,
-): HTMLElement | undefined => {
+export const getActiveElementInside = ($Viewlet: HTMLElement | undefined): HTMLElement | undefined => {
   if (!$Viewlet) {
     return undefined
   }

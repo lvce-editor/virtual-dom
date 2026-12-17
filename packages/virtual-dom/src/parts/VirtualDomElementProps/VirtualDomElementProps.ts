@@ -5,12 +5,6 @@ export const setProps = ($Element, props, eventMap, newEventMap): void => {
     if (key === 'childCount' || key === 'type') {
       continue
     }
-    VirtualDomElementProp.setProp(
-      $Element,
-      key,
-      props[key],
-      eventMap,
-      newEventMap,
-    )
+    VirtualDomElementProp.setProp($Element, key, props[key], eventMap, newEventMap)
   }
 }

@@ -1,17 +1,5 @@
-import {
-  applyDiff,
-  createCaseRoot,
-  patchDom,
-  text,
-} from './broad-test-helpers.js'
-import {
-  registerEventListeners,
-  rememberFocus,
-  renderInto,
-  setIpc,
-  setViewletInstance,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { applyDiff, createCaseRoot, patchDom, text } from './broad-test-helpers.js'
+import { registerEventListeners, rememberFocus, renderInto, setIpc, setViewletInstance, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const commands = []
 setIpc({
@@ -20,8 +8,7 @@ setIpc({
   },
 })
 
-const childText = ($element) =>
-  Array.from($element.childNodes, (node) => node.textContent)
+const childText = ($element) => Array.from($element.childNodes, (node) => node.textContent)
 
 const runReferenceAndMixedPatchCases = () => {
   const $mount = createCaseRoot('reference-mixed-case')
@@ -70,8 +57,7 @@ const runReferenceAndMixedPatchCases = () => {
   return {
     afterInsert,
     afterRemove: childText($root),
-    referenceConnected: document.getElementById('reference-node-broad')
-      .isConnected,
+    referenceConnected: document.getElementById('reference-node-broad').isConnected,
   }
 }
 
@@ -104,10 +90,7 @@ const runReorderAndReplacementCases = () => {
     classes: Array.from($root.children, (child) => child.className),
     nodeTypes: Array.from($root.childNodes, (node) => node.nodeType),
   }
-  dom = patchDom($root, dom, [
-    { type: VirtualDomElements.Div, id: 'reorder-root', childCount: 1 },
-    text('plain text replacement'),
-  ])
+  dom = patchDom($root, dom, [{ type: VirtualDomElements.Div, id: 'reorder-root', childCount: 1 }, text('plain text replacement')])
   const afterElementToText = {
     text: $root.textContent,
     nodeType: $root.firstChild.nodeType,
@@ -482,9 +465,7 @@ const runRealisticFlows = () => {
   applyDiff($paletteMount, paletteInitial, paletteUpdated, {}, uid)
   const $paletteInput = document.getElementById('palette-input')
   $paletteInput.value = 'save'
-  $paletteInput.dispatchEvent(
-    new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowDown' }),
-  )
+  $paletteInput.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowDown' }))
   const commandPalette = {
     activeDescendant: $paletteInput.getAttribute('aria-activedescendant'),
     optionsText: document.getElementById('palette-options').textContent,
@@ -554,10 +535,7 @@ const runRealisticFlows = () => {
 
   const $searchMount = createCaseRoot('search-results-flow')
   const resultNodes = (prefix, count) =>
-    Array.from({ length: count }, (_, index) => [
-      { type: VirtualDomElements.Li, childCount: 1 },
-      text(`${prefix} ${index}`),
-    ]).flat()
+    Array.from({ length: count }, (_, index) => [{ type: VirtualDomElements.Li, childCount: 1 }, text(`${prefix} ${index}`)]).flat()
   const searchInitial = [
     { type: VirtualDomElements.Div, id: 'search-flow', childCount: 2 },
     {
@@ -696,10 +674,7 @@ const runRealisticFlows = () => {
   applyDiff($tabsMount, tabsInitial, tabsUpdated)
   document.getElementById('tab-c').focus()
   const editorTabs = {
-    labels: Array.from(
-      document.querySelectorAll('#tabs-flow button'),
-      (button) => button.textContent,
-    ),
+    labels: Array.from(document.querySelectorAll('#tabs-flow button'), (button) => button.textContent),
     activeId: document.querySelector('#tabs-flow .active').id,
     focusedId: document.activeElement.id,
     closedExists: Boolean(document.getElementById('tab-b')),
@@ -743,20 +718,12 @@ const runRealisticFlows = () => {
   ]
   renderInto($notificationsMount, notificationsInitial, notificationEvents)
   document.querySelector('#toast-one button').click()
-  patchDom(
-    $notificationsMount.firstElementChild,
-    notificationsInitial,
-    notificationsUpdated,
-    notificationEvents,
-  )
+  patchDom($notificationsMount.firstElementChild, notificationsInitial, notificationsUpdated, notificationEvents)
   document.querySelector('#toast-two button').click()
   document.querySelector('#toast-three button').click()
   const notifications = {
     calls: notificationCalls,
-    toastIds: Array.from(
-      document.querySelectorAll('#notifications-flow > div'),
-      (toast) => toast.id,
-    ),
+    toastIds: Array.from(document.querySelectorAll('#notifications-flow > div'), (toast) => toast.id),
     text: document.getElementById('notifications-flow').textContent,
   }
 

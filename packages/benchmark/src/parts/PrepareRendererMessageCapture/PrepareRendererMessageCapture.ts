@@ -37,9 +37,7 @@ export const addRendererMessageCapture = (content: string): string => {
   if (launchIndex === -1) {
     throw new Error('Could not find the renderer worker launch')
   }
-  const assignmentMatch = stateAssignmentRegex.exec(
-    content.slice(launchIndex, launchIndex + 1000),
-  )
+  const assignmentMatch = stateAssignmentRegex.exec(content.slice(launchIndex, launchIndex + 1000))
   if (!assignmentMatch) {
     throw new Error('Could not find the renderer worker RPC assignment')
   }
@@ -52,13 +50,7 @@ ${assignment}`
 
 export const prepareRendererMessageCapture = async (): Promise<void> => {
   const staticCommitRoot = await getStaticCommitRoot()
-  const rendererProcessPath = join(
-    staticCommitRoot,
-    'packages',
-    'renderer-process',
-    'dist',
-    'rendererProcessMain.js',
-  )
+  const rendererProcessPath = join(staticCommitRoot, 'packages', 'renderer-process', 'dist', 'rendererProcessMain.js')
   const content = await readFile(rendererProcessPath, 'utf8')
   const instrumented = addRendererMessageCapture(content)
   if (instrumented !== content) {

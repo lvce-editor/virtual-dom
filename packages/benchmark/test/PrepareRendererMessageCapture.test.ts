@@ -22,18 +22,12 @@ void test('addRendererMessageCapture instruments only the renderer worker RPC', 
   assert.match(result, /globalThis\.____receivedMessages/)
   assert.match(result, /globalThis\.____receivedMessageTimings/)
   assert.match(result, /receivedAt: performance\.now\(\)/)
-  assert.match(
-    result,
-    /result\.value\.ipc\.addEventListener\('message', ____captureRendererWorkerMessage\)/,
-  )
+  assert.match(result, /result\.value\.ipc\.addEventListener\('message', ____captureRendererWorkerMessage\)/)
   assert.equal(addRendererMessageCapture(result), result)
 })
 
 void test('addRendererMessageCapture rejects an unknown renderer bundle', () => {
-  assert.throws(
-    () => addRendererMessageCapture('const value = 1'),
-    /Could not find the renderer worker launch/,
-  )
+  assert.throws(() => addRendererMessageCapture('const value = 1'), /Could not find the renderer worker launch/)
 })
 
 void test('addRendererMessageCapture upgrades an existing message capture', () => {
@@ -47,8 +41,5 @@ ${source}`
   const result = addRendererMessageCapture(legacy)
 
   assert.match(result, /globalThis\.____receivedMessageTimings/)
-  assert.equal(
-    result.match(/virtual-dom-message-benchmark-capture/g)?.length,
-    1,
-  )
+  assert.equal(result.match(/virtual-dom-message-benchmark-capture/g)?.length, 1)
 })

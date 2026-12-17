@@ -1,8 +1,4 @@
-import {
-  applyPatch,
-  renderInto,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { applyPatch, renderInto, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 import { diffTree } from '/dist/virtual-dom-worker/dist/index.js'
 
 const flatten = (node) => {
@@ -10,10 +6,7 @@ const flatten = (node) => {
     return [{ type: VirtualDomElements.Text, text: node, childCount: 0 }]
   }
   const { tag, props = {}, children = [] } = node
-  return [
-    { type: VirtualDomElements[tag], ...props, childCount: children.length },
-    ...children.flatMap(flatten),
-  ]
+  return [{ type: VirtualDomElements[tag], ...props, childCount: children.length }, ...children.flatMap(flatten)]
 }
 
 // Each invocation starts with a fresh page and uses the public renderer and diff API.
@@ -36,9 +29,7 @@ globalThis.runEdgeCaseSequence = ({ trees, read, setup }) => {
     const $target = $mount.querySelector(read.selector)
     const result = { sameNode: $target === $original }
     for (const property of read.properties || []) {
-      result[property] = property
-        .split('.')
-        .reduce((value, key) => value[key], $target)
+      result[property] = property.split('.').reduce((value, key) => value[key], $target)
     }
     for (const attribute of read.attributes || []) {
       result[attribute] = $target.getAttribute(attribute)

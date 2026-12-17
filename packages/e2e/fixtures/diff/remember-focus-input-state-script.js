@@ -1,8 +1,4 @@
-import {
-  renderInto,
-  rememberFocus,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { renderInto, rememberFocus, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const $container = document.getElementById('diff-container')
 

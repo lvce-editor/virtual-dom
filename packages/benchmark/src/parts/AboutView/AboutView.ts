@@ -1,9 +1,6 @@
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import {
-  getBenchmarkTests,
-  type BenchmarkTests,
-} from '../BenchmarkTests/BenchmarkTests.ts'
+import { getBenchmarkTests, type BenchmarkTests } from '../BenchmarkTests/BenchmarkTests.ts'
 
 const packageRoot = fileURLToPath(new URL('../../..', import.meta.url))
 const temporaryRoot = join(packageRoot, '.tmp')

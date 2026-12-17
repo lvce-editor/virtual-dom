@@ -71,8 +71,7 @@ const scenarios: readonly Scenario[] = [
   {
     id: 'set-props-10k',
     name: 'Set props on 10,000 elements',
-    description:
-      'Apply representative virtual DOM properties to pre-created elements.',
+    description: 'Apply representative virtual DOM properties to pre-created elements.',
   },
   {
     id: 'create-elements-10k',
@@ -282,13 +281,8 @@ const main = async (): Promise<void> => {
     await rm(outputRoot, { force: true, recursive: true })
     await mkdir(outputRoot, { recursive: true })
     await cp(reportRoot, outputRoot, { recursive: true })
-    await writeFile(
-      new URL('benchmark-results.json', outputRoot),
-      `${JSON.stringify(report, null, 2)}\n`,
-    )
-    process.stdout.write(
-      `Static report written to ${fileURLToPath(outputRoot)}\n`,
-    )
+    await writeFile(new URL('benchmark-results.json', outputRoot), `${JSON.stringify(report, null, 2)}\n`)
+    process.stdout.write(`Static report written to ${fileURLToPath(outputRoot)}\n`)
   } finally {
     await server.close()
   }

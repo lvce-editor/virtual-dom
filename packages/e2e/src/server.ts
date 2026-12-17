@@ -1,9 +1,5 @@
 import { readFile, stat } from 'node:fs/promises'
-import {
-  createServer,
-  type IncomingMessage,
-  type ServerResponse,
-} from 'node:http'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ensureBuild } from './ensureBuild.ts'
@@ -22,20 +18,12 @@ const getMimeType = (path: string): string => {
   return 'text/plain'
 }
 
-const sendResponse = (
-  res: ServerResponse,
-  statusCode: number,
-  body: string,
-  contentType = 'text/plain',
-): void => {
+const sendResponse = (res: ServerResponse, statusCode: number, body: string, contentType = 'text/plain'): void => {
   res.writeHead(statusCode, { 'Content-Type': contentType })
   res.end(body)
 }
 
-const tryServeFile = async (
-  res: ServerResponse,
-  filePath: string,
-): Promise<boolean> => {
+const tryServeFile = async (res: ServerResponse, filePath: string): Promise<boolean> => {
   try {
     const content = await readFile(filePath, 'utf8')
     sendResponse(res, 200, content, getMimeType(filePath))
@@ -45,10 +33,7 @@ const tryServeFile = async (
   }
 }
 
-const serveFromCandidates = async (
-  res: ServerResponse,
-  filePaths: readonly string[],
-): Promise<void> => {
+const serveFromCandidates = async (res: ServerResponse, filePaths: readonly string[]): Promise<void> => {
   for (const filePath of filePaths) {
     if (await tryServeFile(res, filePath)) {
       return
@@ -73,27 +58,15 @@ const resolveFixturePath = async (url: string): Promise<string> => {
   return filePath
 }
 
-const handleDistRequest = async (
-  url: string,
-  res: ServerResponse,
-): Promise<void> => {
+const handleDistRequest = async (url: string, res: ServerResponse): Promise<void> => {
   await serveFromCandidates(res, [join(root, url)])
 }
 
-const handleNodeModulesRequest = async (
-  url: string,
-  res: ServerResponse,
-): Promise<void> => {
-  await serveFromCandidates(res, [
-    join(root, url),
-    join(root, 'packages', 'virtual-dom-worker', url),
-  ])
+const handleNodeModulesRequest = async (url: string, res: ServerResponse): Promise<void> => {
+  await serveFromCandidates(res, [join(root, url), join(root, 'packages', 'virtual-dom-worker', url)])
 }
 
-const handleFixtureRequest = async (
-  url: string,
-  res: ServerResponse,
-): Promise<void> => {
+const handleFixtureRequest = async (url: string, res: ServerResponse): Promise<void> => {
   const filePath = await resolveFixturePath(url)
   if (await tryServeFile(res, filePath)) {
     return
@@ -101,10 +74,7 @@ const handleFixtureRequest = async (
   sendResponse(res, 404, 'Not Found')
 }
 
-const handleRequest = async (
-  req: IncomingMessage,
-  res: ServerResponse,
-): Promise<void> => {
+const handleRequest = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
   try {
     const url = req.url === '/' ? '/index/' : req.url || '/index/'
 

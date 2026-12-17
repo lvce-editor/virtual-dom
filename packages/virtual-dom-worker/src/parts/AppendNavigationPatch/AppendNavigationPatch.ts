@@ -22,16 +22,10 @@ const getNavigationIndex = (patch: Patch): number => {
   }
 }
 
-export const appendNavigationPatch = (
-  patches: Patch[],
-  type: number,
-  index: number,
-): void => {
+export const appendNavigationPatch = (patches: Patch[], type: number, index: number): void => {
   const previousPatch = patches.at(-1)
   if (!previousPatch) {
-    patches.push(
-      type === PatchType.NavigateParent ? { type } : ({ index, type } as Patch),
-    )
+    patches.push(type === PatchType.NavigateParent ? { type } : ({ index, type } as Patch))
     return
   }
   if (previousPatch.type === PatchType.MultiNavigation) {
@@ -40,17 +34,10 @@ export const appendNavigationPatch = (
   }
   if (isNavigationPatch(previousPatch)) {
     patches[patches.length - 1] = {
-      navigations: [
-        previousPatch.type,
-        getNavigationIndex(previousPatch),
-        type,
-        index,
-      ],
+      navigations: [previousPatch.type, getNavigationIndex(previousPatch), type, index],
       type: PatchType.MultiNavigation,
     }
     return
   }
-  patches.push(
-    type === PatchType.NavigateParent ? { type } : ({ index, type } as Patch),
-  )
+  patches.push(type === PatchType.NavigateParent ? { type } : ({ index, type } as Patch))
 }

@@ -15,9 +15,6 @@ test('getEventListenerOptions - preserves passive false for wheel event', () => 
   })
 })
 
-test.each(['click', 'unknownEvent', ''])(
-  'getEventListenerOptions - returns undefined for %j',
-  (eventName) => {
-    expect(getEventListenerOptions(eventName, {})).toBeUndefined()
-  },
-)
+test.each(['click', 'unknownEvent', ''])('getEventListenerOptions - returns undefined for %j', (eventName) => {
+  expect(getEventListenerOptions(eventName, {})).toBeUndefined()
+})

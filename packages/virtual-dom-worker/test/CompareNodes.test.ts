@@ -12,10 +12,11 @@ test('compareNodes - inherited attributes do not become DOM attributes', () => {
     className: 'old',
     title: 'old title',
   }
-  const newNode: VirtualDomNode = Object.assign(
-    Object.create({ className: 'inherited', ariaLabel: 'inherited label' }),
-    { type: VirtualDomElements.Div, childCount: 1, title: 'new title' },
-  )
+  const newNode: VirtualDomNode = Object.assign(Object.create({ className: 'inherited', ariaLabel: 'inherited label' }), {
+    type: VirtualDomElements.Div,
+    childCount: 1,
+    title: 'new title',
+  })
 
   expect(CompareNodes.compareNodes(oldNode, newNode)).toEqual([
     { type: PatchType.SetAttribute, key: 'title', value: 'new title' },

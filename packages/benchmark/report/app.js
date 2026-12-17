@@ -96,22 +96,14 @@ const renderTable = (results) => {
 const render = (report) => {
   const generatedAt = new Date(report.generatedAt)
   $metadata.append(
-    createMetaCard(
-      'Browser',
-      `${report.browser.name} ${report.browser.version}`,
-      report.environment.platform,
-    ),
+    createMetaCard('Browser', `${report.browser.name} ${report.browser.version}`, report.environment.platform),
     createMetaCard(
       'Samples',
       `${report.config.repeats} independent runs`,
       `${report.config.iterations} measured · ${report.config.warmupIterations} warmup each`,
     ),
     createMetaCard('Commit', report.commit.slice(0, 12), report.branch),
-    createMetaCard(
-      'Generated',
-      generatedAt.toLocaleDateString(),
-      generatedAt.toLocaleTimeString(),
-    ),
+    createMetaCard('Generated', generatedAt.toLocaleDateString(), generatedAt.toLocaleTimeString()),
   )
 
   const updateResults = () => {

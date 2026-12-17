@@ -1,10 +1,4 @@
-import {
-  renderInto,
-  applyPatch,
-  registerEventListeners,
-  setIpc,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { renderInto, applyPatch, registerEventListeners, setIpc, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 import { diffTree } from '/dist/virtual-dom-worker/dist/index.js'
 
 const $container = document.getElementById('diff-container')
@@ -26,11 +20,7 @@ registerEventListeners(99, [
   },
   {
     name: 2,
-    params: [
-      'event.currentTarget.dataset.groupIndex',
-      'event.currentTarget.className',
-      'event.currentTarget.dataset.missingKey',
-    ],
+    params: ['event.currentTarget.dataset.groupIndex', 'event.currentTarget.className', 'event.currentTarget.dataset.missingKey'],
   },
 ])
 

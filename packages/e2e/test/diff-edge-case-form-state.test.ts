@@ -1,10 +1,5 @@
 import { test, expect } from '../src/fixtures.ts'
-import {
-  element,
-  runSequence,
-  type Sequence,
-  type Tree,
-} from './edge-case-sequence-helper.ts'
+import { element, runSequence, type Sequence, type Tree } from './edge-case-sequence-helper.ts'
 
 const cases: readonly {
   readonly name: string
@@ -24,11 +19,7 @@ const cases: readonly {
   {
     name: 'keeps a typed value while a placeholder is removed and restored',
     tag: 'Input',
-    props: [
-      { value: 'initial', placeholder: 'hint' },
-      { value: 'initial' },
-      { value: 'initial', placeholder: 'new hint' },
-    ],
+    props: [{ value: 'initial', placeholder: 'hint' }, { value: 'initial' }, { value: 'initial', placeholder: 'new hint' }],
     setup: { properties: { value: 'typed' } },
     read: { selector: '#target', properties: ['value', 'placeholder'] },
     expected: [
@@ -40,21 +31,11 @@ const cases: readonly {
   {
     name: 'preserves a backward input selection during title changes',
     tag: 'Input',
-    props: [
-      { value: 'abcdef', title: 'before' },
-      { value: 'abcdef', title: 'after' },
-      { value: 'abcdef' },
-    ],
+    props: [{ value: 'abcdef', title: 'before' }, { value: 'abcdef', title: 'after' }, { value: 'abcdef' }],
     setup: { focus: true, selection: [1, 5, 'backward'] },
     read: {
       selector: '#target',
-      properties: [
-        'value',
-        'selectionStart',
-        'selectionEnd',
-        'selectionDirection',
-        'title',
-      ],
+      properties: ['value', 'selectionStart', 'selectionEnd', 'selectionDirection', 'title'],
       focus: true,
     },
     expected: ['before', 'after', ''].map((title) => ({
@@ -126,12 +107,7 @@ const cases: readonly {
       selector: '#target',
       properties: ['disabled'],
     },
-    expected: [
-      { disabled: true },
-      { disabled: false },
-      { disabled: true },
-      { disabled: false },
-    ],
+    expected: [{ disabled: true }, { disabled: false }, { disabled: true }, { disabled: false }],
   },
   {
     name: 'preserves typed text across text-search-password type transitions',
@@ -158,14 +134,7 @@ const cases: readonly {
     ],
     read: {
       selector: '#target',
-      properties: [
-        'value',
-        'valueAsNumber',
-        'min',
-        'max',
-        'step',
-        'validity.valid',
-      ],
+      properties: ['value', 'valueAsNumber', 'min', 'max', 'step', 'validity.valid'],
     },
     expected: [
       {
@@ -197,11 +166,7 @@ const cases: readonly {
   {
     name: 'updates native required validity when the prop is removed and restored',
     tag: 'Input',
-    props: [
-      { required: true, value: '' },
-      { value: '' },
-      { required: true, value: '' },
-    ],
+    props: [{ required: true, value: '' }, { value: '' }, { required: true, value: '' }],
     read: {
       selector: '#target',
       properties: ['required', 'validity.valueMissing', 'value'],
@@ -217,14 +182,10 @@ const cases: readonly {
 for (const scenario of cases) {
   test(`diff form sequence - ${scenario.name}`, async ({ page }) => {
     const result = await runSequence(page, {
-      trees: scenario.props.map((props) =>
-        element('Div', [element(scenario.tag, [], { id: 'target', ...props })]),
-      ),
+      trees: scenario.props.map((props) => element('Div', [element(scenario.tag, [], { id: 'target', ...props })])),
       read: scenario.read,
       ...(scenario.setup && { setup: scenario.setup }),
     })
-    expect(result).toEqual(
-      scenario.expected.map((snapshot) => ({ sameNode: true, ...snapshot })),
-    )
+    expect(result).toEqual(scenario.expected.map((snapshot) => ({ sameNode: true, ...snapshot })))
   })
 }

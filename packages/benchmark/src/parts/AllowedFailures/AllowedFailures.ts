@@ -1,8 +1,4 @@
-export const aboutAllowedFailures = [
-  'about.click-close.js',
-  'about.click-copy.js',
-  'about.click-ok.js',
-]
+export const aboutAllowedFailures = ['about.click-close.js', 'about.click-copy.js', 'about.click-ok.js']
 
 export const activityBarAllowedFailures = [
   'activity-bar.account.context-menu.logging-in.js',

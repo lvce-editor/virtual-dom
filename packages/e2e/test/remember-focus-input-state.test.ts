@@ -1,8 +1,6 @@
 import { test, expect } from '../src/fixtures.ts'
 
-test('rememberFocus - preserves focused input state and layout styles', async ({
-  page,
-}) => {
+test('rememberFocus - preserves focused input state and layout styles', async ({ page }) => {
   await page.goto('/diff/remember-focus-input-state.html')
 
   await page.waitForFunction(() => {

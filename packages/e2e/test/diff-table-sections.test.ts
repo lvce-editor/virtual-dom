@@ -9,27 +9,15 @@ test('diff - table sections, columns, and cell spans', async ({ page }) => {
 
   const table = page.locator('#sectioned-table')
   const sections = table.locator(':scope > *')
-  expect(
-    await sections.evaluateAll((elements) =>
-      elements.map((element) => element.tagName),
-    ),
-  ).toEqual(['COLGROUP', 'THEAD', 'TBODY', 'TFOOT'])
+  expect(await sections.evaluateAll((elements) => elements.map((element) => element.tagName))).toEqual(['COLGROUP', 'THEAD', 'TBODY', 'TFOOT'])
 
   const columns = table.locator('colgroup > col')
   await expect(columns).toHaveCount(2)
-  expect(
-    await columns.evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute('style')),
-    ),
-  ).toEqual(['width: 160px;', 'width: 90px;'])
+  expect(await columns.evaluateAll((elements) => elements.map((element) => element.getAttribute('style')))).toEqual(['width: 160px;', 'width: 90px;'])
 
   const headers = table.locator('thead th')
   await expect(headers).toHaveText(['Package', 'Tests'])
-  expect(
-    await headers.evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute('scope')),
-    ),
-  ).toEqual(['col', 'col'])
+  expect(await headers.evaluateAll((elements) => elements.map((element) => element.getAttribute('scope')))).toEqual(['col', 'col'])
   const rows = table.locator('tbody > tr')
   await expect(rows).toHaveCount(3)
   const firstRowCells = rows.nth(0).locator('td')

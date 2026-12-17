@@ -4,12 +4,8 @@ import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { prepareExplorerServer } from '../PrepareExplorerServer/PrepareExplorerServer.ts'
 
-const serverPath = fileURLToPath(
-  import.meta.resolve('@lvce-editor/server/bin/server.js'),
-)
-const serverPackageJsonPath = fileURLToPath(
-  import.meta.resolve('@lvce-editor/server/package.json'),
-)
+const serverPath = fileURLToPath(import.meta.resolve('@lvce-editor/server/bin/server.js'))
+const serverPackageJsonPath = fileURLToPath(import.meta.resolve('@lvce-editor/server/package.json'))
 
 const getPort = async (): Promise<number> => {
   const server = createServer()
@@ -55,9 +51,7 @@ const waitForReady = async (child: ChildProcess): Promise<void> => {
     }
     const handleExit = (code: number | null): void => {
       cleanup()
-      reject(
-        new Error(`@lvce-editor/server exited before it was ready (${code})`),
-      )
+      reject(new Error(`@lvce-editor/server exited before it was ready (${code})`))
     }
     const handleMessage = (): void => {
       cleanup()
@@ -87,9 +81,7 @@ const waitForHttp = async (child: ChildProcess, url: string): Promise<void> => {
       })
     }
   }
-  throw new Error(
-    'Timed out waiting for @lvce-editor/server to accept requests',
-  )
+  throw new Error('Timed out waiting for @lvce-editor/server to accept requests')
 }
 
 const closeChild = async (child: ChildProcess): Promise<void> => {
@@ -121,9 +113,7 @@ const closeChild = async (child: ChildProcess): Promise<void> => {
 const getServerVersion = async (): Promise<string> => {
   const content = await readFile(serverPackageJsonPath, 'utf8')
   const packageJson = JSON.parse(content) as { readonly version?: unknown }
-  return typeof packageJson.version === 'string'
-    ? packageJson.version
-    : 'unknown'
+  return typeof packageJson.version === 'string' ? packageJson.version : 'unknown'
 }
 
 export interface DetailedBenchmarkServer {
@@ -132,9 +122,7 @@ export interface DetailedBenchmarkServer {
   readonly version: string
 }
 
-export const startDetailedBenchmarkServer = async (
-  testPath: string,
-): Promise<DetailedBenchmarkServer> => {
+export const startDetailedBenchmarkServer = async (testPath: string): Promise<DetailedBenchmarkServer> => {
   await prepareExplorerServer()
   const port = await getPort()
   const child = fork(serverPath, {

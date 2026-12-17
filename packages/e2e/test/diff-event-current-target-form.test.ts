@@ -1,8 +1,6 @@
 import { test, expect } from '../src/fixtures.ts'
 
-test('diff - event.currentTarget supports form submit and nested paths', async ({
-  page,
-}) => {
+test('diff - event.currentTarget supports form submit and nested paths', async ({ page }) => {
   await page.goto('/diff/event-current-target-form.html')
 
   await page.waitForFunction(() => {

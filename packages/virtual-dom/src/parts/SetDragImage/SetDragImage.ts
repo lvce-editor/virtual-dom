@@ -1,7 +1,4 @@
-export const setDragImage = (
-  dataTransfer: DataTransfer,
-  label: string,
-): void => {
+export const setDragImage = (dataTransfer: DataTransfer, label: string): void => {
   const dragImage = document.createElement('div')
   dragImage.className = 'DragImage'
   dragImage.textContent = label

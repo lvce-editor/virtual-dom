@@ -1,8 +1,6 @@
 import { uidSymbol } from '../UidSymbol/UidSymbol.ts'
 
-export const getUidTarget = (
-  $Element: HTMLElement,
-): HTMLElement | undefined => {
+export const getUidTarget = ($Element: HTMLElement): HTMLElement | undefined => {
   while ($Element) {
     if (Object.getOwnPropertyDescriptor($Element, uidSymbol)?.value) {
       return $Element

@@ -48,19 +48,11 @@ const cases = [
   },
   {
     name: 'renders markup-like text literally across updates',
-    values: [
-      ['<b>old</b>'],
-      ['<script>throw 1</script>', '&amp;'],
-      ['<!-- comment -->', '<img src=x>'],
-    ],
+    values: [['<b>old</b>'], ['<script>throw 1</script>', '&amp;'], ['<!-- comment -->', '<img src=x>']],
   },
   {
     name: 'preserves bidirectional marks and zero-width characters',
-    values: [
-      ['abc'],
-      ['\u{200F}שלום\u{200E}', '\u{200B}'],
-      ['\u{2066}abc\u{2069}', '\u{200D}'],
-    ],
+    values: [['abc'], ['\u{200F}שלום\u{200E}', '\u{200B}'], ['\u{2066}abc\u{2069}', '\u{200D}']],
   },
   {
     name: 'does not coalesce identical adjacent text nodes',
@@ -83,9 +75,7 @@ const cases = [
 for (const scenario of cases) {
   test(`diff text sequence - ${scenario.name}`, async ({ page }) => {
     const result = await runSequence(page, {
-      trees: scenario.values.map((values) =>
-        element('Div', values, { id: 'target' }),
-      ),
+      trees: scenario.values.map((values) => element('Div', values, { id: 'target' })),
       read: { selector: '#target', childNodes: true },
     })
     expect(result).toEqual(

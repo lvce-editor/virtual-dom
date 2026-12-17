@@ -1,8 +1,4 @@
-import {
-  renderInto,
-  applyPatch,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { renderInto, applyPatch, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 import { diffTree } from '/dist/virtual-dom-worker/dist/index.js'
 
 const nodeCount = 10_000
@@ -127,10 +123,7 @@ const scenarios = {
   }),
   'remove-middle-element': () => ({
     initialDom: createDom(createElementNodes('item')),
-    updatedDom: createDom([
-      ...createElementRange('item', 0, middleIndex),
-      ...createElementRange('item', middleIndex + 1, nodeCount),
-    ]),
+    updatedDom: createDom([...createElementRange('item', 0, middleIndex), ...createElementRange('item', middleIndex + 1, nodeCount)]),
   }),
   'remove-last-element': () => ({
     initialDom: createDom(createElementNodes('item')),
@@ -162,11 +155,7 @@ const scenarios = {
   }),
   'whitespace-text-nodes': () => ({
     initialDom: createDom(createTextNodes('old-space', 3)),
-    updatedDom: createDom([
-      textNode('  leading'),
-      textNode('\nline\n'),
-      textNode('trailing  '),
-    ]),
+    updatedDom: createDom([textNode('  leading'), textNode('\nline\n'), textNode('trailing  ')]),
   }),
   'mixed-first-middle-last-changes': () => ({
     initialDom: createDom(createTextNodes('stable')),

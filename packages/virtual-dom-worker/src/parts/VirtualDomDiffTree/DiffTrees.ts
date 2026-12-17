@@ -5,57 +5,32 @@ import * as PatchType from '../PatchType/PatchType.ts'
 import * as CompareNodes from './CompareNodes.ts'
 import * as TreeToArray from './TreeToArray.ts'
 
-export const navigateToChild = (
-  patches: Patch[],
-  currentChildIndex: number,
-  index: number,
-): number => {
+export const navigateToChild = (patches: Patch[], currentChildIndex: number, index: number): number => {
   if (currentChildIndex === -1) {
-    AppendNavigationPatch.appendNavigationPatch(
-      patches,
-      PatchType.NavigateChild,
-      index,
-    )
+    AppendNavigationPatch.appendNavigationPatch(patches, PatchType.NavigateChild, index)
     return index
   }
   if (currentChildIndex !== index) {
-    AppendNavigationPatch.appendNavigationPatch(
-      patches,
-      PatchType.NavigateSibling,
-      index,
-    )
+    AppendNavigationPatch.appendNavigationPatch(patches, PatchType.NavigateSibling, index)
   }
   return index
 }
 
-export const navigateToParent = (
-  patches: Patch[],
-  currentChildIndex: number,
-): number => {
+export const navigateToParent = (patches: Patch[], currentChildIndex: number): number => {
   if (currentChildIndex >= 0) {
-    AppendNavigationPatch.appendNavigationPatch(
-      patches,
-      PatchType.NavigateParent,
-      0,
-    )
+    AppendNavigationPatch.appendNavigationPatch(patches, PatchType.NavigateParent, 0)
   }
   return -1
 }
 
-const addTree = (
-  newNode: VirtualDomTree.VirtualDomTreeNode,
-  patches: Patch[],
-): void => {
+const addTree = (newNode: VirtualDomTree.VirtualDomTreeNode, patches: Patch[]): void => {
   patches.push({
     type: PatchType.Add,
     nodes: TreeToArray.treeToArray(newNode),
   })
 }
 
-const replaceTree = (
-  newNode: VirtualDomTree.VirtualDomTreeNode,
-  patches: Patch[],
-): void => {
+const replaceTree = (newNode: VirtualDomTree.VirtualDomTreeNode, patches: Patch[]): void => {
   patches.push({
     type: PatchType.Replace,
     nodes: TreeToArray.treeToArray(newNode),
@@ -66,20 +41,12 @@ const appendPatch = (patches: Patch[], patch: Patch): void => {
   switch (patch.type) {
     case PatchType.MultiNavigation:
       for (let i = 0; i < patch.navigations.length; i += 2) {
-        AppendNavigationPatch.appendNavigationPatch(
-          patches,
-          patch.navigations[i],
-          patch.navigations[i + 1],
-        )
+        AppendNavigationPatch.appendNavigationPatch(patches, patch.navigations[i], patch.navigations[i + 1])
       }
       return
     case PatchType.NavigateChild:
     case PatchType.NavigateSibling:
-      AppendNavigationPatch.appendNavigationPatch(
-        patches,
-        patch.type,
-        patch.index,
-      )
+      AppendNavigationPatch.appendNavigationPatch(patches, patch.type, patch.index)
       return
     case PatchType.NavigateParent:
       AppendNavigationPatch.appendNavigationPatch(patches, patch.type, 0)
@@ -89,10 +56,7 @@ const appendPatch = (patches: Patch[], patch: Patch): void => {
   }
 }
 
-export const appendPatches = (
-  patches: Patch[],
-  newPatches: readonly Patch[],
-): void => {
+export const appendPatches = (patches: Patch[], newPatches: readonly Patch[]): void => {
   for (const patch of newPatches) {
     appendPatch(patches, patch)
   }
@@ -112,8 +76,7 @@ const diffExistingChild = (
     return nextChildIndex
   }
 
-  const hasChildrenToCompare =
-    oldNode.children.length > 0 || newNode.children.length > 0
+  const hasChildrenToCompare = oldNode.children.length > 0 || newNode.children.length > 0
   const childPatches: Patch[] = []
   if (hasChildrenToCompare) {
     diffChildren(oldNode.children, newNode.children, childPatches)
@@ -128,11 +91,7 @@ const diffExistingChild = (
   return nextChildIndex
 }
 
-const diffRootNode = (
-  oldNode: VirtualDomTree.VirtualDomTreeNode,
-  newNode: VirtualDomTree.VirtualDomTreeNode,
-  patches: Patch[],
-): void => {
+const diffRootNode = (oldNode: VirtualDomTree.VirtualDomTreeNode, newNode: VirtualDomTree.VirtualDomTreeNode, patches: Patch[]): void => {
   const nodePatches = CompareNodes.compareNodes(oldNode.node, newNode.node)
   if (nodePatches === null) {
     replaceTree(newNode, patches)
@@ -174,13 +133,7 @@ const diffChildren = (
       continue
     }
 
-    currentChildIndex = diffExistingChild(
-      oldNode,
-      newNode,
-      patches,
-      currentChildIndex,
-      i,
-    )
+    currentChildIndex = diffExistingChild(oldNode, newNode, patches, currentChildIndex, i)
   }
 
   navigateToParent(patches, currentChildIndex)

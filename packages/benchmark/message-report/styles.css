@@ -17,8 +17,7 @@
 
 body {
   margin: 0;
-  background:
-    radial-gradient(circle at top left, #1b3150 0, transparent 34rem), #080b12;
+  background: radial-gradient(circle at top left, #1b3150 0, transparent 34rem), #080b12;
 }
 
 main {

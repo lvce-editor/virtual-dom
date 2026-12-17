@@ -35,56 +35,30 @@ test('diff - remove trailing text from a nested element', async ({ page }) => {
 
 test('diff - replace the first sibling element', async ({ page }) => {
   await openCase(page, 'replace-first-element')
-  await expectHtml(
-    page,
-    '<div><section id="first">New</section><span id="second">Stable</span></div>',
-  )
+  await expectHtml(page, '<div><section id="first">New</section><span id="second">Stable</span></div>')
 })
 
 test('diff - replace the last sibling element', async ({ page }) => {
   await openCase(page, 'replace-last-element')
-  await expectHtml(
-    page,
-    '<div><span id="first">Stable</span><section id="second">New</section></div>',
-  )
+  await expectHtml(page, '<div><span id="first">Stable</span><section id="second">New</section></div>')
 })
 
-test('diff - populate an empty nested element and update its sibling', async ({
-  page,
-}) => {
+test('diff - populate an empty nested element and update its sibling', async ({ page }) => {
   await openCase(page, 'populate-empty-nested-element')
-  await expectHtml(
-    page,
-    '<div><section id="target"><p>Added</p></section><span id="status">After</span></div>',
-  )
+  await expectHtml(page, '<div><section id="target"><p>Added</p></section><span id="status">After</span></div>')
 })
 
-test('diff - empty a nested element and update its sibling', async ({
-  page,
-}) => {
+test('diff - empty a nested element and update its sibling', async ({ page }) => {
   await openCase(page, 'empty-nested-element')
-  await expectHtml(
-    page,
-    '<div><section id="target"></section><span id="status" class="after">Stable</span></div>',
-  )
+  await expectHtml(page, '<div><section id="target"></section><span id="status" class="after">Stable</span></div>')
 })
 
-test('diff - increase nesting depth without changing a sibling', async ({
-  page,
-}) => {
+test('diff - increase nesting depth without changing a sibling', async ({ page }) => {
   await openCase(page, 'increase-nesting-depth')
-  await expectHtml(
-    page,
-    '<div><section id="target"><span>Content</span></section><p id="sibling">Stable</p></div>',
-  )
+  await expectHtml(page, '<div><section id="target"><span>Content</span></section><p id="sibling">Stable</p></div>')
 })
 
-test('diff - decrease nesting depth without changing a sibling', async ({
-  page,
-}) => {
+test('diff - decrease nesting depth without changing a sibling', async ({ page }) => {
   await openCase(page, 'decrease-nesting-depth')
-  await expectHtml(
-    page,
-    '<div><span id="target">Content</span><p id="sibling">Stable</p></div>',
-  )
+  await expectHtml(page, '<div><span id="target">Content</span><p id="sibling">Stable</p></div>')
 })

@@ -43,9 +43,7 @@ const getLocation = (hotspot) => {
 }
 
 const renderChart = (report) => {
-  const results = report.analysis.hotspots
-    .filter((hotspot) => hotspot.selfMs > 0)
-    .slice(0, 12)
+  const results = report.analysis.hotspots.filter((hotspot) => hotspot.selfMs > 0).slice(0, 12)
   const maximum = Math.max(...results.map((result) => result.selfMs), 0)
   const fragment = document.createDocumentFragment()
   for (const result of results) {
@@ -62,8 +60,7 @@ const renderChart = (report) => {
     $track.className = 'bar-track'
     const $bar = document.createElement('div')
     $bar.className = 'bar'
-    $bar.style.width =
-      maximum === 0 ? '0%' : `${(result.selfMs / maximum) * 100}%`
+    $bar.style.width = maximum === 0 ? '0%' : `${(result.selfMs / maximum) * 100}%`
     $track.append($bar)
     const $value = document.createElement('strong')
     $value.className = 'bar-value'
@@ -90,12 +87,7 @@ const renderHotspots = (report) => {
     const $location = document.createElement('small')
     $location.textContent = getLocation(hotspot)
     $nameCell.append($name, $location)
-    const values = [
-      formatDuration(hotspot.selfMs),
-      formatDuration(hotspot.inclusiveMs),
-      String(hotspot.samples),
-      hotspot.contexts.join(', '),
-    ]
+    const values = [formatDuration(hotspot.selfMs), formatDuration(hotspot.inclusiveMs), String(hotspot.samples), hotspot.contexts.join(', ')]
     $row.append($nameCell)
     for (const value of values) {
       const $cell = document.createElement('td')
@@ -136,10 +128,7 @@ const renderContexts = (report) => {
     $name.append($link)
     const values = [
       formatDuration(context.totalProfiledMs),
-      `${formatDuration(context.virtualDomInclusiveMs)} (${formatPercent(
-        context.virtualDomInclusiveMs,
-        context.totalProfiledMs,
-      )})`,
+      `${formatDuration(context.virtualDomInclusiveMs)} (${formatPercent(context.virtualDomInclusiveMs, context.totalProfiledMs)})`,
       String(context.sampleCount),
     ]
     $row.append($name)
@@ -156,54 +145,29 @@ const renderContexts = (report) => {
 const renderMetadata = (report) => {
   const generatedAt = new Date(report.generatedAt)
   const allowedFailed = report.summary.allowedFailed || 0
-  const failureDetail =
-    allowedFailed === 0
-      ? `${report.summary.failed} failed`
-      : `${report.summary.failed} failed · ${allowedFailed} allowed`
+  const failureDetail = allowedFailed === 0 ? `${report.summary.failed} failed` : `${report.summary.failed} failed · ${allowedFailed} allowed`
   $metadata.append(
-    createMetaCard(
-      `${report.workload.label} tests`,
-      `${report.summary.passed} passed`,
-      `${report.summary.skipped} skipped · ${failureDetail}`,
-    ),
+    createMetaCard(`${report.workload.label} tests`, `${report.summary.passed} passed`, `${report.summary.skipped} skipped · ${failureDetail}`),
     createMetaCard(
       'Median VDOM share',
       formatPercentValue(report.repeatStatistics.virtualDomPercent.median),
-      `${formatPercentValue(
-        report.repeatStatistics.virtualDomPercent.min,
-      )}–${formatPercentValue(
+      `${formatPercentValue(report.repeatStatistics.virtualDomPercent.min)}–${formatPercentValue(
         report.repeatStatistics.virtualDomPercent.max,
       )} across ${report.config.repeats} runs`,
     ),
     createMetaCard(
       'Shown profile',
       `Run ${report.representativeRun}`,
-      `${formatDuration(
-        report.analysis.virtualDomInclusiveMs,
-      )} virtual DOM inclusive`,
+      `${formatDuration(report.analysis.virtualDomInclusiveMs)} virtual DOM inclusive`,
     ),
     createMetaCard(
       'Profiles',
       String(report.analysis.profileCount),
-      `${report.analysis.sampleCount.toLocaleString()} V8 samples · ${
-        report.capture.detachedTargetCount
-      } detached`,
+      `${report.analysis.sampleCount.toLocaleString()} V8 samples · ${report.capture.detachedTargetCount} detached`,
     ),
-    createMetaCard(
-      'Browser',
-      `${report.browser.name} ${report.browser.version}`,
-      report.environment.platform,
-    ),
-    createMetaCard(
-      `${report.workload.label} commit`,
-      report.workload.commit.slice(0, 12),
-      `server ${report.serverVersion}`,
-    ),
-    createMetaCard(
-      'Generated',
-      generatedAt.toLocaleDateString(),
-      generatedAt.toLocaleTimeString(),
-    ),
+    createMetaCard('Browser', `${report.browser.name} ${report.browser.version}`, report.environment.platform),
+    createMetaCard(`${report.workload.label} commit`, report.workload.commit.slice(0, 12), `server ${report.serverVersion}`),
+    createMetaCard('Generated', generatedAt.toLocaleDateString(), generatedAt.toLocaleTimeString()),
   )
 }
 

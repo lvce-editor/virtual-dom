@@ -1,11 +1,6 @@
 import type { AddressInfo } from 'node:net'
 import { readFile } from 'node:fs/promises'
-import {
-  createServer,
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-} from 'node:http'
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { extname, join, normalize, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ensureBuild } from '../EnsureBuild/EnsureBuild.ts'
@@ -22,12 +17,7 @@ const contentTypes = new Map([
   ['.json', 'application/json; charset=utf-8'],
 ])
 
-const send = (
-  response: ServerResponse,
-  statusCode: number,
-  body: Buffer | string,
-  contentType = 'text/plain; charset=utf-8',
-): void => {
+const send = (response: ServerResponse, statusCode: number, body: Buffer | string, contentType = 'text/plain; charset=utf-8'): void => {
   response.writeHead(statusCode, {
     'Cache-Control': 'no-store',
     'Content-Type': contentType,
@@ -45,33 +35,21 @@ const resolveInside = (parent: string, path: string): string | undefined => {
   return isInside(parent, candidate) ? candidate : undefined
 }
 
-const tryServe = async (
-  response: ServerResponse,
-  parent: string,
-  path: string,
-): Promise<boolean> => {
+const tryServe = async (response: ServerResponse, parent: string, path: string): Promise<boolean> => {
   const filePath = resolveInside(parent, path)
   if (!filePath) {
     return false
   }
   try {
     const content = await readFile(filePath)
-    send(
-      response,
-      200,
-      content,
-      contentTypes.get(extname(filePath)) ?? 'application/octet-stream',
-    )
+    send(response, 200, content, contentTypes.get(extname(filePath)) ?? 'application/octet-stream')
     return true
   } catch {
     return false
   }
 }
 
-const serveNodeModule = async (
-  response: ServerResponse,
-  path: string,
-): Promise<boolean> => {
+const serveNodeModule = async (response: ServerResponse, path: string): Promise<boolean> => {
   const candidates = [
     join(root, 'node_modules'),
     join(root, 'packages', 'virtual-dom', 'node_modules'),
@@ -85,10 +63,7 @@ const serveNodeModule = async (
   return false
 }
 
-const handleRequest = async (
-  request: IncomingMessage,
-  response: ServerResponse,
-): Promise<void> => {
+const handleRequest = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
   try {
     const url = request.url ?? '/'
     const baseUrl = 'http://127.0.0.1'
@@ -100,9 +75,7 @@ const handleRequest = async (
         return
       }
     } else if (path.startsWith('/node_modules/')) {
-      if (
-        await serveNodeModule(response, path.slice('/node_modules/'.length))
-      ) {
+      if (await serveNodeModule(response, path.slice('/node_modules/'.length))) {
         return
       }
     } else {
@@ -114,11 +87,7 @@ const handleRequest = async (
 
     send(response, 404, 'Not Found')
   } catch (error) {
-    send(
-      response,
-      500,
-      error instanceof Error ? error.message : 'Internal Server Error',
-    )
+    send(response, 500, error instanceof Error ? error.message : 'Internal Server Error')
   }
 }
 

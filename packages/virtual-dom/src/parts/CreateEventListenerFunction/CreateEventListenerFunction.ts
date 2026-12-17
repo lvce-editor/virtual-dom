@@ -33,9 +33,7 @@ const applyPointerTrackMaybe = (info, map, event): void => {
 }
 
 export const createFn = (info, map): EventHandler => {
-  const fn: EventHandler & { capture?: boolean; passive?: boolean } = (
-    event: Event,
-  ): void => {
+  const fn: EventHandler & { capture?: boolean; passive?: boolean } = (event: Event): void => {
     if (EventState.enabled()) {
       return
     }

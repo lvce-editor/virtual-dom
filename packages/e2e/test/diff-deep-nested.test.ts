@@ -9,7 +9,5 @@ test('diff - deep nested structure', async ({ page }) => {
 
   const container = page.locator('#diff-container')
   const innerHTML = await getLocatorHtml(container)
-  expect(innerHTML).toBe(
-    '<div><div><div><span>Deep Text</span></div></div></div>',
-  )
+  expect(innerHTML).toBe('<div><div><div><span>Deep Text</span></div></div></div>')
 })

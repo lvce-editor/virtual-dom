@@ -1,8 +1,4 @@
-import {
-  renderInto,
-  applyPatch,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { renderInto, applyPatch, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const $container = document.getElementById('diff-container')
 

@@ -25,11 +25,7 @@ import {
   getVirtualDomMessageSummary,
 } from '../RendererMessages/RendererMessages.ts'
 import { startDetailedBenchmarkServer } from '../ServerProcess/ServerProcess.ts'
-import {
-  getSummary,
-  type RunSummary,
-  waitForTestResults,
-} from '../TestResults/TestResults.ts'
+import { getSummary, type RunSummary, waitForTestResults } from '../TestResults/TestResults.ts'
 import { getTitleBarWorkerTests } from '../TitleBarWorker/TitleBarWorker.ts'
 
 const execFileAsync = promisify(execFile)
@@ -110,11 +106,7 @@ const addRunError = (current: string, error: unknown): string => {
   return current ? `${current}\n${message}` : message
 }
 
-const runWorkload = async (
-  options: WorkloadOptions,
-  timeout: number,
-  filter: string | undefined,
-): Promise<WorkloadResult> => {
+const runWorkload = async (options: WorkloadOptions, timeout: number, filter: string | undefined): Promise<WorkloadResult> => {
   await options.prepare?.()
   const workload = await options.getTests()
   const server = await startDetailedBenchmarkServer(workload.testPath)
@@ -126,12 +118,8 @@ const runWorkload = async (
   const page = await context.newPage()
   let results: Awaited<ReturnType<typeof waitForTestResults>> = []
   let runError = ''
-  let receivedMessages: Awaited<
-    ReturnType<typeof getReceivedRendererMessages>
-  > = []
-  let receivedMessageTimings: Awaited<
-    ReturnType<typeof getReceivedRendererMessageTimings>
-  > = []
+  let receivedMessages: Awaited<ReturnType<typeof getReceivedRendererMessages>> = []
+  let receivedMessageTimings: Awaited<ReturnType<typeof getReceivedRendererMessageTimings>> = []
   try {
     page.on('console', (message) => {
       if (message.type() === 'error') {
@@ -145,9 +133,7 @@ const runWorkload = async (
     if (filter) {
       url.searchParams.set('filter', filter)
     }
-    process.stdout.write(
-      `Running ${workload.id} tests with renderer message capture at ${url.href}\n`,
-    )
+    process.stdout.write(`Running ${workload.id} tests with renderer message capture at ${url.href}\n`)
     try {
       await page.goto(url.href, {
         timeout: 60_000,
@@ -172,22 +158,10 @@ const runWorkload = async (
   const receivedPath = `./messages/${workload.id}.json`
   const timingsPath = `./message-timings/${workload.id}.json`
   const virtualDomPath = `./virtual-dom-messages/${workload.id}.json`
-  await writeFile(
-    new URL(receivedPath, outputRoot),
-    `${JSON.stringify(receivedMessages, null, 2)}\n`,
-  )
-  await writeFile(
-    new URL(timingsPath, outputRoot),
-    `${JSON.stringify(receivedMessageTimings, null, 2)}\n`,
-  )
-  await writeFile(
-    new URL(virtualDomPath, outputRoot),
-    `${JSON.stringify(virtualDomCalls, null, 2)}\n`,
-  )
-  await writeFile(
-    new URL(`test-results-${workload.id}.json`, outputRoot),
-    `${JSON.stringify(results, null, 2)}\n`,
-  )
+  await writeFile(new URL(receivedPath, outputRoot), `${JSON.stringify(receivedMessages, null, 2)}\n`)
+  await writeFile(new URL(timingsPath, outputRoot), `${JSON.stringify(receivedMessageTimings, null, 2)}\n`)
+  await writeFile(new URL(virtualDomPath, outputRoot), `${JSON.stringify(virtualDomCalls, null, 2)}\n`)
+  await writeFile(new URL(`test-results-${workload.id}.json`, outputRoot), `${JSON.stringify(results, null, 2)}\n`)
   const allowedFailures = new Set(options.allowedFailures)
   return {
     browserVersion,
@@ -195,10 +169,7 @@ const runWorkload = async (
       received: receivedMessages.length,
       receivedJsonBytes: getReceivedMessageJsonBytes(receivedMessages),
       receivedPath,
-      rendererCommands: getRendererCommandSummary(
-        receivedMessages,
-        receivedMessageTimings,
-      ),
+      rendererCommands: getRendererCommandSummary(receivedMessages, receivedMessageTimings),
       timingsPath,
       virtualDom: getVirtualDomMessageSummary(virtualDomCalls),
       virtualDomPath,
@@ -206,12 +177,7 @@ const runWorkload = async (
     runError,
     serverVersion: server.version,
     summary: getSummary(results, allowedFailures),
-    unexpectedFailures: results
-      .filter(
-        (result) =>
-          result.status === 'fail' && !allowedFailures.has(result.name),
-      )
-      .map((result) => result.name),
+    unexpectedFailures: results.filter((result) => result.status === 'fail' && !allowedFailures.has(result.name)).map((result) => result.name),
     workload: {
       commit: workload.commit,
       id: workload.id,
@@ -222,10 +188,7 @@ const runWorkload = async (
 }
 
 const run = async (): Promise<void> => {
-  const timeout = readPositiveInteger(
-    'RENDERER_MESSAGE_BENCHMARK_TIMEOUT_MS',
-    30 * 60 * 1000,
-  )
+  const timeout = readPositiveInteger('RENDERER_MESSAGE_BENCHMARK_TIMEOUT_MS', 30 * 60 * 1000)
   const filter = process.env.RENDERER_MESSAGE_BENCHMARK_FILTER
   await rm(outputRoot, { force: true, recursive: true })
   await mkdir(new URL('messages/', outputRoot), { recursive: true })
@@ -281,13 +244,8 @@ const run = async (): Promise<void> => {
     workloads: results,
   }
   await cp(reportRoot, outputRoot, { recursive: true })
-  await writeFile(
-    new URL('benchmark-results.json', outputRoot),
-    `${JSON.stringify(report, null, 2)}\n`,
-  )
-  process.stdout.write(
-    `Renderer message benchmark written to ${fileURLToPath(outputRoot)}\n`,
-  )
+  await writeFile(new URL('benchmark-results.json', outputRoot), `${JSON.stringify(report, null, 2)}\n`)
+  process.stdout.write(`Renderer message benchmark written to ${fileURLToPath(outputRoot)}\n`)
 
   const errors = results.flatMap((result) => {
     const workloadErrors: string[] = []

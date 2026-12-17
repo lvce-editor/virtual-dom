@@ -6,20 +6,12 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { chromium, type BrowserContext } from 'playwright'
 import type { BenchmarkTests } from '../BenchmarkTests/BenchmarkTests.ts'
-import {
-  startCpuProfile,
-  type CpuProfileCaptureResult,
-} from '../CpuProfile/CpuProfile.ts'
+import { startCpuProfile, type CpuProfileCaptureResult } from '../CpuProfile/CpuProfile.ts'
 import { getDevToolsWebSocketUrl } from '../GetDevToolsWebSocketUrl/GetDevToolsWebSocketUrl.ts'
 import { parseUrl } from '../ParseUrl/ParseUrl.ts'
 import { startDetailedBenchmarkServer } from '../ServerProcess/ServerProcess.ts'
 import { getStatistics } from '../Statistics/Statistics.ts'
-import {
-  getSummary,
-  type RunSummary,
-  type TestResult,
-  waitForTestResults,
-} from '../TestResults/TestResults.ts'
+import { getSummary, type RunSummary, type TestResult, waitForTestResults } from '../TestResults/TestResults.ts'
 
 const execFileAsync = promisify(execFile)
 const packageRoot = new URL('../../..', import.meta.url)
@@ -72,9 +64,7 @@ const getErrorMessage = (error: unknown): string => {
   return error instanceof Error ? error.stack || error.message : String(error)
 }
 
-const closeBrowser = async (
-  context: BrowserContext | undefined,
-): Promise<void> => {
+const closeBrowser = async (context: BrowserContext | undefined): Promise<void> => {
   if (context) {
     await context.close()
   }
@@ -129,9 +119,7 @@ const runBenchmarkOnce = async ({
       console.error(`[browser] ${error.stack ?? error.message}`)
     })
 
-    process.stdout.write(
-      `Run ${index}: starting browser-wide V8 CPU profile...\n`,
-    )
+    process.stdout.write(`Run ${index}: starting browser-wide V8 CPU profile...\n`)
     const capture = await startCpuProfile({
       outputPath,
       samplingInterval,
@@ -142,9 +130,7 @@ const runBenchmarkOnce = async ({
       if (filter) {
         url.searchParams.set('filter', filter)
       }
-      process.stdout.write(
-        `Run ${index}: running ${workload.id} tests with --reuse-page at ${url.href}\n`,
-      )
+      process.stdout.write(`Run ${index}: running ${workload.id} tests with --reuse-page at ${url.href}\n`)
       await page.goto(url.href, {
         timeout: 60_000,
         waitUntil: 'domcontentloaded',
@@ -154,9 +140,7 @@ const runBenchmarkOnce = async ({
     } catch (error) {
       runError = getErrorMessage(error)
     } finally {
-      process.stdout.write(
-        `Run ${index}: stopping and downloading CPU profile...\n`,
-      )
+      process.stdout.write(`Run ${index}: stopping and downloading CPU profile...\n`)
       captureResult = await capture.stop()
     }
   } finally {
@@ -181,19 +165,12 @@ const runBenchmarkOnce = async ({
     summary: getSummary(results, allowedFailures),
     tests: results.toSorted((left, right) => right.duration - left.duration),
     userAgent,
-    virtualDomShare:
-      analysis.totalProfiledMs === 0
-        ? 0
-        : analysis.virtualDomInclusiveMs / analysis.totalProfiledMs,
+    virtualDomShare: analysis.totalProfiledMs === 0 ? 0 : analysis.virtualDomInclusiveMs / analysis.totalProfiledMs,
   }
 }
 
-const selectRepresentativeRun = (
-  runs: readonly DetailedBenchmarkRun[],
-): DetailedBenchmarkRun => {
-  const sorted = runs.toSorted(
-    (left, right) => left.virtualDomShare - right.virtualDomShare,
-  )
+const selectRepresentativeRun = (runs: readonly DetailedBenchmarkRun[]): DetailedBenchmarkRun => {
+  const sorted = runs.toSorted((left, right) => left.virtualDomShare - right.virtualDomShare)
   const selected = sorted[Math.floor(sorted.length / 2)]
   if (!selected) {
     throw new Error('At least one detailed benchmark run is required')
@@ -201,23 +178,13 @@ const selectRepresentativeRun = (
   return selected
 }
 
-export const runDetailedBenchmark = async (
-  options: DetailedBenchmarkOptions,
-): Promise<void> => {
+export const runDetailedBenchmark = async (options: DetailedBenchmarkOptions): Promise<void> => {
   const outputRoot = new URL(`dist/${options.outputPath}/`, packageRoot)
   const profilesPath = fileURLToPath(new URL('profiles/', outputRoot))
-  const temporaryRoot = fileURLToPath(
-    new URL(`.tmp/detailed-benchmark/${options.outputPath}/`, packageRoot),
-  )
-  const timeout = readPositiveInteger(
-    'DETAILED_BENCHMARK_TIMEOUT_MS',
-    30 * 60 * 1000,
-  )
+  const temporaryRoot = fileURLToPath(new URL(`.tmp/detailed-benchmark/${options.outputPath}/`, packageRoot))
+  const timeout = readPositiveInteger('DETAILED_BENCHMARK_TIMEOUT_MS', 30 * 60 * 1000)
   const filter = process.env.DETAILED_BENCHMARK_FILTER
-  const samplingInterval = readPositiveInteger(
-    'DETAILED_BENCHMARK_SAMPLING_INTERVAL_US',
-    1000,
-  )
+  const samplingInterval = readPositiveInteger('DETAILED_BENCHMARK_SAMPLING_INTERVAL_US', 1000)
   const repeats = readPositiveInteger('DETAILED_BENCHMARK_REPEATS', 5)
   const workload = await options.getTests()
   const allowedFailures = new Set(options.allowedFailures)
@@ -250,12 +217,8 @@ export const runDetailedBenchmark = async (
   }
 
   const representativeRun = selectRepresentativeRun(runs)
-  const virtualDomPercentStatistics = getStatistics(
-    runs.map((run) => run.virtualDomShare * 100),
-  )
-  const durationStatistics = getStatistics(
-    runs.map((run) => run.summary.duration),
-  )
+  const virtualDomPercentStatistics = getStatistics(runs.map((run) => run.virtualDomShare * 100))
+  const durationStatistics = getStatistics(runs.map((run) => run.summary.duration))
   const commit = await getGitValue(['rev-parse', 'HEAD'])
   const branch = await getGitValue(['rev-parse', '--abbrev-ref', 'HEAD'])
   const cpu = cpus()[0]
@@ -325,32 +288,20 @@ export const runDetailedBenchmark = async (
 
   await cp(reportRoot, outputRoot, { recursive: true })
   await cp(representativeRun.profilesPath, profilesPath, { recursive: true })
-  await writeFile(
-    new URL('benchmark-results.json', outputRoot),
-    `${JSON.stringify(report, null, 2)}\n`,
-  )
+  await writeFile(new URL('benchmark-results.json', outputRoot), `${JSON.stringify(report, null, 2)}\n`)
   await rm(temporaryRoot, { force: true, recursive: true })
-  process.stdout.write(
-    `Detailed benchmark written to ${fileURLToPath(outputRoot)}\n`,
-  )
+  process.stdout.write(`Detailed benchmark written to ${fileURLToPath(outputRoot)}\n`)
 
-  const errors = runs
-    .filter((run) => run.runError)
-    .map((run) => `run ${run.index}: ${run.runError}`)
+  const errors = runs.filter((run) => run.runError).map((run) => `run ${run.index}: ${run.runError}`)
   if (errors.length > 0) {
     throw new Error(`${workload.label} benchmark failed:\n${errors.join('\n')}`)
   }
   const unexpectedFailures = runs.flatMap((run) =>
     run.tests
-      .filter(
-        (result) =>
-          result.status === 'fail' && !allowedFailures.has(result.name),
-      )
+      .filter((result) => result.status === 'fail' && !allowedFailures.has(result.name))
       .map((result) => `run ${run.index}: ${result.name}: ${result.error}`),
   )
   if (unexpectedFailures.length > 0) {
-    throw new Error(
-      `${unexpectedFailures.length} unexpected ${workload.id} e2e tests failed across all runs:\n${unexpectedFailures.join('\n')}`,
-    )
+    throw new Error(`${unexpectedFailures.length} unexpected ${workload.id} e2e tests failed across all runs:\n${unexpectedFailures.join('\n')}`)
   }
 }

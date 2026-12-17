@@ -15,9 +15,7 @@ test('diff - data3 editor row regression', async ({ page }) => {
     return globalThis.__virtualDomDiffTestComplete === true
   })
 
-  expect(
-    errors.filter((error) => error.includes('Cannot navigate to sibling')),
-  ).toEqual([])
+  expect(errors.filter((error) => error.includes('Cannot navigate to sibling'))).toEqual([])
 
   const container = page.locator('#diff-container')
   await expect(container).toHaveText('    "@cspell/dict-dotnet": "^5.0.13",')

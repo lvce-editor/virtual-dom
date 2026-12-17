@@ -44,16 +44,8 @@ const renderMetadata = (report) => {
       formatBytes(report.total.receivedJsonBytes),
       `${report.total.rendererCommands.toLocaleString()} renderer commands`,
     ),
-    createMetaCard(
-      'Workloads',
-      String(report.workloads.length),
-      'one fresh browser per suite',
-    ),
-    createMetaCard(
-      'Generated',
-      generatedAt.toLocaleDateString(),
-      generatedAt.toLocaleTimeString(),
-    ),
+    createMetaCard('Workloads', String(report.workloads.length), 'one fresh browser per suite'),
+    createMetaCard('Generated', generatedAt.toLocaleDateString(), generatedAt.toLocaleTimeString()),
   )
 }
 
@@ -74,14 +66,11 @@ const renderWorkloads = (report) => {
     const $received = document.createElement('td')
     $received.textContent = result.messages.received.toLocaleString()
     const $commandBytes = document.createElement('td')
-    $commandBytes.textContent = formatBytes(
-      result.messages.rendererCommands.jsonBytes,
-    )
+    $commandBytes.textContent = formatBytes(result.messages.rendererCommands.jsonBytes)
     const $noOps = document.createElement('td')
     $noOps.textContent = `${result.messages.rendererCommands.emptyPatches.toLocaleString()} / ${result.messages.rendererCommands.duplicateCss.toLocaleString()}`
     const $frameSpacing = document.createElement('td')
-    $frameSpacing.textContent =
-      result.messages.rendererCommands.renderBatches.under16Ms.toLocaleString()
+    $frameSpacing.textContent = result.messages.rendererCommands.renderBatches.under16Ms.toLocaleString()
     const $data = document.createElement('td')
     $data.append(
       createLink(result.messages.virtualDomPath, 'VDOM calls'),
@@ -90,16 +79,7 @@ const renderWorkloads = (report) => {
       document.createTextNode(' · '),
       createLink(result.messages.timingsPath, 'timings'),
     )
-    $row.append(
-      $name,
-      $calls,
-      $bytes,
-      $received,
-      $commandBytes,
-      $noOps,
-      $frameSpacing,
-      $data,
-    )
+    $row.append($name, $calls, $bytes, $received, $commandBytes, $noOps, $frameSpacing, $data)
     fragment.append($row)
   }
   $workloads.replaceChildren(fragment)
@@ -110,12 +90,7 @@ const renderMethods = (report) => {
   for (const result of report.workloads) {
     for (const method of result.messages.rendererCommands.methods) {
       const $row = document.createElement('tr')
-      for (const value of [
-        result.workload.label,
-        method.method,
-        method.count.toLocaleString(),
-        formatBytes(method.jsonBytes),
-      ]) {
+      for (const value of [result.workload.label, method.method, method.count.toLocaleString(), formatBytes(method.jsonBytes)]) {
         const $cell = document.createElement('td')
         $cell.textContent = value
         $row.append($cell)

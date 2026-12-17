@@ -22,9 +22,7 @@ test('broad form state e2e coverage', async ({ page }) => {
     statusText: 'after',
   })
   expect(result.textareaState.activeElementId).toBe('notes-textarea')
-  expect(result.textareaState.value).toBe(
-    'line 1\nline 2\nline 3\nline 4\nline 5',
-  )
+  expect(result.textareaState.value).toBe('line 1\nline 2\nline 3\nline 4\nline 5')
   expect(result.textareaState.selectionStart).toBe(7)
   expect(result.textareaState.selectionEnd).toBe(13)
   expect(result.textareaState.scrollTop).toBeGreaterThan(0)
@@ -46,10 +44,5 @@ test('broad form state e2e coverage', async ({ page }) => {
   expect(result.formSubmit.dispatchResult).toBe(false)
   expect(result.formSubmit.defaultPrevented).toBe(true)
   expect(result.formSubmit.command.method).toBe('Viewlet.executeViewletCommand')
-  expect(result.formSubmit.command.args).toEqual([
-    0,
-    'broad-form',
-    'primary',
-    'typed value',
-  ])
+  expect(result.formSubmit.command.args).toEqual([0, 'broad-form', 'primary', 'typed value'])
 })

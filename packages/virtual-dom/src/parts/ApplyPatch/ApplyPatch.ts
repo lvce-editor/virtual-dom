@@ -17,22 +17,14 @@ export interface ApplyPatchOptions {
   readonly renderElement?: typeof RenderElement
 }
 
-const handleNavigateChild = (
-  state: ApplyState,
-  index: number,
-  nextPatchType: number | undefined,
-): boolean => {
+const handleNavigateChild = (state: ApplyState, index: number, nextPatchType: number | undefined): boolean => {
   const $Children = (state.current as HTMLElement).childNodes
   const $Child = $Children[index]
   if ($Child) {
     state.current = $Child
     return true
   }
-  if (
-    (nextPatchType === PatchType.Replace ||
-      nextPatchType === PatchType.SetReferenceNodeUid) &&
-    index === $Children.length
-  ) {
+  if ((nextPatchType === PatchType.Replace || nextPatchType === PatchType.SetReferenceNodeUid) && index === $Children.length) {
     const $Placeholder = document.createComment('virtual-dom-placeholder')
     ;(state.current as HTMLElement).append($Placeholder)
     state.current = $Placeholder
@@ -58,12 +50,7 @@ const handleNavigateParent = (state: ApplyState): boolean => {
   return true
 }
 
-const handleNavigateSibling = (
-  state: ApplyState,
-  index: number,
-  $Element: Node,
-  patchIndex: number,
-): boolean => {
+const handleNavigateSibling = (state: ApplyState, index: number, $Element: Node, patchIndex: number): boolean => {
   const $Parent = state.current.parentNode
   if (!$Parent) {
     console.error('Cannot navigate to sibling: current node has no parent', {
@@ -119,16 +106,7 @@ const handleMultiNavigation = (
     const type = navigations[i]
     const index = navigations[i + 1]
     const nextType = navigations[i + 2] ?? nextPatchType
-    if (
-      !handleSingleNavigation(
-        state,
-        type,
-        index,
-        nextType,
-        $Element,
-        patchIndex,
-      )
-    ) {
+    if (!handleSingleNavigation(state, type, index, nextType, $Element, patchIndex)) {
       return false
     }
   }
@@ -137,10 +115,7 @@ const handleMultiNavigation = (
 
 const handleSetReferenceNodeUid = (
   state: ApplyState,
-  patch: Extract<
-    Patch,
-    { readonly type: typeof PatchType.SetReferenceNodeUid }
-  >,
+  patch: Extract<Patch, { readonly type: typeof PatchType.SetReferenceNodeUid }>,
   options: ApplyPatchOptions,
 ): boolean => {
   const instance = Instances.get(patch.uid)
@@ -158,28 +133,12 @@ const handleSetReferenceNodeUid = (
   return true
 }
 
-const handleNavigationPatch = (
-  state: ApplyState,
-  patch: Patch,
-  patches: readonly Patch[],
-  patchIndex: number,
-  $Element: Node,
-): boolean => {
+const handleNavigationPatch = (state: ApplyState, patch: Patch, patches: readonly Patch[], patchIndex: number, $Element: Node): boolean => {
   switch (patch.type) {
     case PatchType.MultiNavigation:
-      return handleMultiNavigation(
-        state,
-        patch.navigations,
-        patches[patchIndex + 1]?.type,
-        $Element,
-        patchIndex,
-      )
+      return handleMultiNavigation(state, patch.navigations, patches[patchIndex + 1]?.type, $Element, patchIndex)
     case PatchType.NavigateChild:
-      return handleNavigateChild(
-        state,
-        patch.index,
-        patches[patchIndex + 1]?.type,
-      )
+      return handleNavigateChild(state, patch.index, patches[patchIndex + 1]?.type)
     case PatchType.NavigateParent:
       return handleNavigateParent(state)
     case PatchType.NavigateSibling:
@@ -189,20 +148,10 @@ const handleNavigationPatch = (
   }
 }
 
-const applyMutationPatch = (
-  state: ApplyState,
-  patch: Patch,
-  events: EventMap,
-  options: ApplyPatchOptions,
-): void => {
+const applyMutationPatch = (state: ApplyState, patch: Patch, events: EventMap, options: ApplyPatchOptions): void => {
   switch (patch.type) {
     case PatchType.Add:
-      PatchFunctions.add(
-        state.current as HTMLElement,
-        patch.nodes,
-        events,
-        options.renderElement,
-      )
+      PatchFunctions.add(state.current as HTMLElement, patch.nodes, events, options.renderElement)
       state.hasAppliedMutation = true
       break
     case PatchType.RemoveAttribute:
@@ -216,21 +165,11 @@ const applyMutationPatch = (
       break
     case PatchType.Replace:
       options.onRemove?.(state.current)
-      state.current = PatchFunctions.replace(
-        state.current as HTMLElement,
-        patch.nodes,
-        events,
-        options.renderElement,
-      )
+      state.current = PatchFunctions.replace(state.current as HTMLElement, patch.nodes, events, options.renderElement)
       state.hasAppliedMutation = true
       break
     case PatchType.SetAttribute:
-      VirtualDomElementProp.setProp(
-        state.current as HTMLElement,
-        patch.key,
-        patch.value,
-        events,
-      )
+      VirtualDomElementProp.setProp(state.current as HTMLElement, patch.key, patch.value, events)
       state.hasAppliedMutation = true
       break
     case PatchType.SetText:
@@ -245,11 +184,7 @@ const applyMutationPatch = (
 export const applyPatch = (
   $Element: Node,
   patches: readonly Patch[],
-  ...[eventMap = {}, id = 0, options = {}]: readonly [
-    eventMap?: EventMap,
-    id?: string | number,
-    options?: ApplyPatchOptions,
-  ]
+  ...[eventMap = {}, id = 0, options = {}]: readonly [eventMap?: EventMap, id?: string | number, options?: ApplyPatchOptions]
 ): void => {
   const events = getEventListenerMap(id) || eventMap
   const state: ApplyState = {

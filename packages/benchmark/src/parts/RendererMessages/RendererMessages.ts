@@ -1,13 +1,7 @@
 import type { Page } from 'playwright'
 import { Buffer } from 'node:buffer'
 
-export type JsonValue =
-  | boolean
-  | null
-  | number
-  | string
-  | readonly JsonValue[]
-  | { readonly [key: string]: JsonValue }
+export type JsonValue = boolean | null | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue }
 
 export interface VirtualDomMessageCall {
   readonly method: string
@@ -44,15 +38,8 @@ export interface VirtualDomMessageSummary {
   readonly methods: readonly MethodSummary[]
 }
 
-const virtualDomMethods = new Set([
-  'Viewlet.setDom',
-  'Viewlet.setDom2',
-  'Viewlet.setPatches',
-])
-const batchedMethods = new Set([
-  'Viewlet.executeCommands',
-  'Viewlet.sendMultiple',
-])
+const virtualDomMethods = new Set(['Viewlet.setDom', 'Viewlet.setDom2', 'Viewlet.setPatches'])
+const batchedMethods = new Set(['Viewlet.executeCommands', 'Viewlet.sendMultiple'])
 const nestedVirtualDomMethods = new Set(['setDom', 'setDom2', 'setPatches'])
 
 const isRecord = (value: JsonValue): value is Record<string, JsonValue> => {
@@ -63,9 +50,7 @@ const isJsonArray = (value: JsonValue | undefined): value is JsonValue[] => {
   return Array.isArray(value)
 }
 
-const getCallFromCommand = (
-  command: readonly JsonValue[],
-): VirtualDomMessageCall | undefined => {
+const getCallFromCommand = (command: readonly JsonValue[]): VirtualDomMessageCall | undefined => {
   const [method, ...params] = command
   if (typeof method !== 'string') {
     return undefined
@@ -73,11 +58,7 @@ const getCallFromCommand = (
   if (virtualDomMethods.has(method)) {
     return { method, params }
   }
-  if (
-    method === 'Viewlet.send' &&
-    typeof params[1] === 'string' &&
-    nestedVirtualDomMethods.has(params[1])
-  ) {
+  if (method === 'Viewlet.send' && typeof params[1] === 'string' && nestedVirtualDomMethods.has(params[1])) {
     return {
       method: `Viewlet.${params[1]}`,
       params: [params[0] ?? null, ...params.slice(2)],
@@ -86,9 +67,7 @@ const getCallFromCommand = (
   return undefined
 }
 
-const getCallsFromMessage = (
-  message: JsonValue,
-): readonly VirtualDomMessageCall[] => {
+const getCallsFromMessage = (message: JsonValue): readonly VirtualDomMessageCall[] => {
   if (!isRecord(message) || typeof message.method !== 'string') {
     return []
   }
@@ -111,9 +90,7 @@ const getCallsFromMessage = (
   })
 }
 
-export const getVirtualDomMessageCalls = (
-  messages: readonly JsonValue[],
-): readonly VirtualDomMessageCall[] => {
+export const getVirtualDomMessageCalls = (messages: readonly JsonValue[]): readonly VirtualDomMessageCall[] => {
   return messages.flatMap(getCallsFromMessage)
 }
 
@@ -121,15 +98,11 @@ const getJsonBytes = (value: JsonValue | VirtualDomMessageCall): number => {
   return Buffer.byteLength(JSON.stringify(value), 'utf8')
 }
 
-export const getReceivedMessageJsonBytes = (
-  messages: readonly JsonValue[],
-): number => {
+export const getReceivedMessageJsonBytes = (messages: readonly JsonValue[]): number => {
   return getJsonBytes(messages)
 }
 
-export const getVirtualDomMessageSummary = (
-  calls: readonly VirtualDomMessageCall[],
-): VirtualDomMessageSummary => {
+export const getVirtualDomMessageSummary = (calls: readonly VirtualDomMessageCall[]): VirtualDomMessageSummary => {
   const methods = new Map<string, { count: number; jsonBytes: number }>()
   let jsonBytes = 0
   for (const call of calls) {
@@ -151,9 +124,7 @@ export const getVirtualDomMessageSummary = (
   }
 }
 
-const getRendererCommandsFromMessage = (
-  message: JsonValue,
-): readonly (readonly JsonValue[])[] => {
+const getRendererCommandsFromMessage = (message: JsonValue): readonly (readonly JsonValue[])[] => {
   if (!isRecord(message) || typeof message.method !== 'string') {
     return []
   }
@@ -179,15 +150,12 @@ const getRenderBatchSummary = (
       renderBatchIndexes.add(index)
     }
   }
-  const receivedAt = timings
-    .filter((timing) => renderBatchIndexes.has(timing.index))
-    .map((timing) => timing.receivedAt)
+  const receivedAt = timings.filter((timing) => renderBatchIndexes.has(timing.index)).map((timing) => timing.receivedAt)
   let minIntervalMs: number | null = null
   let under16Ms = 0
   for (let index = 1; index < receivedAt.length; index++) {
     const interval = receivedAt[index] - receivedAt[index - 1]
-    minIntervalMs =
-      minIntervalMs === null ? interval : Math.min(minIntervalMs, interval)
+    minIntervalMs = minIntervalMs === null ? interval : Math.min(minIntervalMs, interval)
     if (interval < 16) {
       under16Ms++
     }
@@ -199,10 +167,7 @@ const getRenderBatchSummary = (
   }
 }
 
-export const getRendererCommandSummary = (
-  messages: readonly JsonValue[],
-  timings: readonly RendererMessageTiming[],
-): RendererCommandSummary => {
+export const getRendererCommandSummary = (messages: readonly JsonValue[], timings: readonly RendererMessageTiming[]): RendererCommandSummary => {
   const commands = messages.flatMap(getRendererCommandsFromMessage)
   const methods = new Map<string, { count: number; jsonBytes: number }>()
   const styleSheets = new Map<string, JsonValue | undefined>()
@@ -221,16 +186,10 @@ export const getRendererCommandSummary = (
       count: current.count + 1,
       jsonBytes: current.jsonBytes + commandBytes,
     })
-    if (
-      method === 'Viewlet.setPatches' &&
-      isJsonArray(command[2]) &&
-      command[2].length === 0
-    ) {
+    if (method === 'Viewlet.setPatches' && isJsonArray(command[2]) && command[2].length === 0) {
       emptyPatches++
     }
-    const isStyleSheet =
-      typeof command[2] === 'string' &&
-      (method === 'Viewlet.setCss' || method === 'Css.addCssStyleSheet')
+    const isStyleSheet = typeof command[2] === 'string' && (method === 'Viewlet.setCss' || method === 'Css.addCssStyleSheet')
     if (!isStyleSheet) {
       continue
     }
@@ -301,14 +260,9 @@ const serializeReceivedMessagesExpression = `(() => {
   return JSON.stringify(messages.map(message => normalize(message, new WeakSet())));
 })()`
 
-const serializeReceivedMessageTimingsExpression =
-  'JSON.stringify(globalThis.____receivedMessageTimings)'
+const serializeReceivedMessageTimingsExpression = 'JSON.stringify(globalThis.____receivedMessageTimings)'
 
-const getCapturedRendererValues = async <T>(
-  page: Page,
-  expression: string,
-  label: string,
-): Promise<readonly T[]> => {
+const getCapturedRendererValues = async <T>(page: Page, expression: string, label: string): Promise<readonly T[]> => {
   const session = await page.context().newCDPSession(page)
   try {
     const response = await session.send('Runtime.evaluate', {
@@ -316,10 +270,7 @@ const getCapturedRendererValues = async <T>(
       returnByValue: true,
     })
     if (response.exceptionDetails) {
-      throw new Error(
-        response.exceptionDetails.exception?.description ||
-          response.exceptionDetails.text,
-      )
+      throw new Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text)
     }
     const { value } = response.result
     if (typeof value !== 'string') {
@@ -335,22 +286,10 @@ const getCapturedRendererValues = async <T>(
   }
 }
 
-export const getReceivedRendererMessages = async (
-  page: Page,
-): Promise<readonly JsonValue[]> => {
-  return getCapturedRendererValues<JsonValue>(
-    page,
-    serializeReceivedMessagesExpression,
-    'renderer messages',
-  )
+export const getReceivedRendererMessages = async (page: Page): Promise<readonly JsonValue[]> => {
+  return getCapturedRendererValues<JsonValue>(page, serializeReceivedMessagesExpression, 'renderer messages')
 }
 
-export const getReceivedRendererMessageTimings = async (
-  page: Page,
-): Promise<readonly RendererMessageTiming[]> => {
-  return getCapturedRendererValues<RendererMessageTiming>(
-    page,
-    serializeReceivedMessageTimingsExpression,
-    'renderer message timings',
-  )
+export const getReceivedRendererMessageTimings = async (page: Page): Promise<readonly RendererMessageTiming[]> => {
+  return getCapturedRendererValues<RendererMessageTiming>(page, serializeReceivedMessageTimingsExpression, 'renderer message timings')
 }

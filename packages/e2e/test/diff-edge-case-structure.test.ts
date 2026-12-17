@@ -1,9 +1,5 @@
 import { test, expect } from '../src/fixtures.ts'
-import {
-  element as e,
-  runSequence,
-  type Tree,
-} from './edge-case-sequence-helper.ts'
+import { element as e, runSequence, type Tree } from './edge-case-sequence-helper.ts'
 
 const table = (rows: readonly Tree[]): Tree => e('Table', [e('TBody', rows)])
 
@@ -41,11 +37,7 @@ const cases: readonly {
   {
     name: 'replaces both boundary subtrees around a stable middle child',
     children: [
-      [
-        e('Section', [e('P', ['a'])]),
-        e('Span', ['keep']),
-        e('Section', [e('P', ['b'])]),
-      ],
+      [e('Section', [e('P', ['a'])]), e('Span', ['keep']), e('Section', [e('P', ['b'])])],
       [e('P', ['left']), e('Span', ['keep']), e('P', ['right'])],
       [e('Section', ['L']), e('Span', ['keep']), e('Section', ['R'])],
     ],
@@ -62,11 +54,7 @@ const cases: readonly {
       ['', e('P', ['tail'])],
       [e('Section', [e('Span', ['new'])]), e('P', ['updated'])],
     ],
-    html: [
-      '<span></span><p>tail</p>',
-      '<p>tail</p>',
-      '<section><span>new</span></section><p>updated</p>',
-    ],
+    html: ['<span></span><p>tail</p>', '<p>tail</p>', '<section><span>new</span></section><p>updated</p>'],
   },
   {
     name: 'updates a following sibling after replacing a deeply nested subtree',
@@ -88,11 +76,7 @@ const cases: readonly {
       ['lead', e('Ul'), 'tail'],
       ['L', e('Ul', [e('Li', ['three'])]), 'T'],
     ],
-    html: [
-      'lead<ul><li>one</li><li>two</li></ul>tail',
-      'lead<ul></ul>tail',
-      'L<ul><li>three</li></ul>T',
-    ],
+    html: ['lead<ul><li>one</li><li>two</li></ul>tail', 'lead<ul></ul>tail', 'L<ul><li>three</li></ul>T'],
   },
   {
     name: 'replaces void children with nested content and back',
@@ -101,19 +85,11 @@ const cases: readonly {
       [e('Span', ['line']), e('Section', [e('P', ['body'])])],
       [e('Hr'), e('Br')],
     ],
-    html: [
-      '<br><hr>',
-      '<span>line</span><section><p>body</p></section>',
-      '<hr><br>',
-    ],
+    html: ['<br><hr>', '<span>line</span><section><p>body</p></section>', '<hr><br>'],
   },
   {
     name: 'updates table cells after removing and restoring all rows',
-    children: [
-      [table([e('Tr', [e('Td', ['a']), e('Td', ['b'])])])],
-      [table([])],
-      [table([e('Tr', [e('Td', ['c'])]), e('Tr', [e('Td', ['d'])])])],
-    ],
+    children: [[table([e('Tr', [e('Td', ['a']), e('Td', ['b'])])])], [table([])], [table([e('Tr', [e('Td', ['c'])]), e('Tr', [e('Td', ['d'])])])]],
     html: [
       '<table><tbody><tr><td>a</td><td>b</td></tr></tbody></table>',
       '<table><tbody></tbody></table>',
@@ -156,13 +132,9 @@ const cases: readonly {
 for (const scenario of cases) {
   test(`diff sequence - ${scenario.name}`, async ({ page }) => {
     const result = await runSequence(page, {
-      trees: scenario.children.map((children) =>
-        e('Div', children, { id: 'target' }),
-      ),
+      trees: scenario.children.map((children) => e('Div', children, { id: 'target' })),
       read: { selector: '#target', properties: ['innerHTML'] },
     })
-    expect(result).toEqual(
-      scenario.html.map((innerHTML) => ({ sameNode: true, innerHTML })),
-    )
+    expect(result).toEqual(scenario.html.map((innerHTML) => ({ sameNode: true, innerHTML })))
   })
 }

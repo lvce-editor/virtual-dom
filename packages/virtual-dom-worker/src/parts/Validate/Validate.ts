@@ -1,8 +1,6 @@
 import { VirtualDomElements } from '@lvce-editor/constants'
 
-const validVirtualDomElementTypes = /* @__PURE__ */ new Set<number>(
-  /* @__PURE__ */ Object.values(VirtualDomElements),
-)
+const validVirtualDomElementTypes = /* @__PURE__ */ new Set<number>(/* @__PURE__ */ Object.values(VirtualDomElements))
 
 const isObject = (value: unknown): value is Record<string, unknown> => {
   return typeof value === 'object' && value !== null
@@ -23,10 +21,7 @@ const isValidNode = (node: unknown): node is Record<string, number> => {
   )
 }
 
-const getNodeSize = (
-  nodes: readonly Record<string, number>[],
-  index: number,
-): number => {
+const getNodeSize = (nodes: readonly Record<string, number>[], index: number): number => {
   const node = nodes[index]
   let nextIndex = index + 1
   for (let i = 0; i < node.childCount; i++) {

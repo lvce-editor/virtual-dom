@@ -5,19 +5,10 @@ import * as IsKey from '../IsKey/IsKey.ts'
 import * as PatchType from '../PatchType/PatchType.ts'
 
 const isAttribute = (node: VirtualDomNode, key: string): boolean => {
-  return (
-    Object.hasOwn(node, key) &&
-    IsKey.isKey(key) &&
-    (node.type !== VirtualDomElements.Reference || key !== 'uid')
-  )
+  return Object.hasOwn(node, key) && IsKey.isKey(key) && (node.type !== VirtualDomElements.Reference || key !== 'uid')
 }
 
-const compareAttributes = (
-  oldNode: VirtualDomNode,
-  newNode: VirtualDomNode,
-  referenceChanged: boolean,
-  patches: Patch[],
-): void => {
+const compareAttributes = (oldNode: VirtualDomNode, newNode: VirtualDomNode, referenceChanged: boolean, patches: Patch[]): void => {
   // Check for attribute changes
   for (const key in newNode) {
     if (!isAttribute(newNode, key)) {
@@ -46,10 +37,7 @@ const compareAttributes = (
   }
 }
 
-export const compareNodes = (
-  oldNode: VirtualDomNode,
-  newNode: VirtualDomNode,
-): Patch[] | null => {
+export const compareNodes = (oldNode: VirtualDomNode, newNode: VirtualDomNode): Patch[] | null => {
   // Check if node type changed - return null to signal incompatible nodes
   // (caller should handle this with a Replace operation)
   if (oldNode.type !== newNode.type) {
@@ -60,8 +48,7 @@ export const compareNodes = (
 
   // A different reference owns a different DOM element, so its props must
   // be applied even when they match the previous reference's props.
-  const referenceChanged =
-    oldNode.type === VirtualDomElements.Reference && oldNode.uid !== newNode.uid
+  const referenceChanged = oldNode.type === VirtualDomElements.Reference && oldNode.uid !== newNode.uid
   if (referenceChanged) {
     patches.push({
       type: PatchType.SetReferenceNodeUid,
@@ -70,10 +57,7 @@ export const compareNodes = (
   }
 
   // Handle text nodes
-  if (
-    oldNode.type === VirtualDomElements.Text &&
-    newNode.type === VirtualDomElements.Text
-  ) {
+  if (oldNode.type === VirtualDomElements.Text && newNode.type === VirtualDomElements.Text) {
     if (oldNode.text !== newNode.text) {
       patches.push({
         type: PatchType.SetText,

@@ -1,8 +1,6 @@
 import { test, expect } from '../src/fixtures.ts'
 
-test('diff - conditionally prevents defaults and stops propagation', async ({
-  page,
-}) => {
+test('diff - conditionally prevents defaults and stops propagation', async ({ page }) => {
   await page.goto('/diff/event-conditional-prevention.html')
 
   await page.waitForFunction(() => {

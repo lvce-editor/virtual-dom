@@ -9,7 +9,5 @@ test('diff - change middle child', async ({ page }) => {
 
   const container = page.locator('#diff-container')
   const innerHTML = await getLocatorHtml(container)
-  expect(innerHTML).toBe(
-    '<div><span>First</span><span>Updated Middle</span><span>Third</span></div>',
-  )
+  expect(innerHTML).toBe('<div><span>First</span><span>Updated Middle</span><span>Third</span></div>')
 })

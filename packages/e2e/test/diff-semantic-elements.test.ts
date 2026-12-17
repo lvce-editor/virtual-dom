@@ -10,11 +10,18 @@ test('diff - semantic elements and reflected properties', async ({ page }) => {
   const root = page.locator('#semantic-root')
   const children = root.locator(':scope > *')
   await expect(children).toHaveCount(10)
-  expect(
-    await children.evaluateAll((elements) =>
-      elements.map((element) => element.tagName),
-    ),
-  ).toEqual(['H3', 'H4', 'H5', 'H6', 'FIGURE', 'DL', 'OL', 'P', 'SEARCH', 'HR'])
+  expect(await children.evaluateAll((elements) => elements.map((element) => element.tagName))).toEqual([
+    'H3',
+    'H4',
+    'H5',
+    'H6',
+    'FIGURE',
+    'DL',
+    'OL',
+    'P',
+    'SEARCH',
+    'HR',
+  ])
 
   const heading3 = root.locator('h3')
   await expect(heading3).toHaveText('Heading 3 after')
@@ -32,11 +39,17 @@ test('diff - semantic elements and reflected properties', async ({ page }) => {
   await expect(items).toHaveText(['Render', 'Verify'])
 
   const inlineElements = root.locator('#semantic-inline-elements > *')
-  expect(
-    await inlineElements.evaluateAll((elements) =>
-      elements.map((element) => element.tagName),
-    ),
-  ).toEqual(['CITE', 'CODE', 'DATA', 'DEL', 'I', 'INS', 'KBD', 'TIME', 'BR'])
+  expect(await inlineElements.evaluateAll((elements) => elements.map((element) => element.tagName))).toEqual([
+    'CITE',
+    'CODE',
+    'DATA',
+    'DEL',
+    'I',
+    'INS',
+    'KBD',
+    'TIME',
+    'BR',
+  ])
   const data = root.locator('data')
   await expect(data).toHaveAttribute('value', '2')
   const deleted = root.locator('del')

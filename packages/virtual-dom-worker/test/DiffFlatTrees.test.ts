@@ -56,19 +56,16 @@ test('flat traversal preserves patch order across nested forests, replacements, 
             if (node.type === VirtualDomElements.Text) {
               return { ...node, text: `changed-${next() % 5}` }
             }
-            const changed: { className?: string; title: string; type: number } =
-              {
-                ...node,
-                title: `title-${next() % 5}`,
-              }
+            const changed: { className?: string; title: string; type: number } = {
+              ...node,
+              title: `title-${next() % 5}`,
+            }
             delete changed.className
             return changed
           })
     const expected: Patch[] = []
     diffTrees(arrayToTree(oldNodes), arrayToTree(newNodes), expected, [])
-    expect(diffTree(oldNodes, newNodes)).toEqual(
-      removeTrailingNavigationPatches(expected),
-    )
+    expect(diffTree(oldNodes, newNodes)).toEqual(removeTrailingNavigationPatches(expected))
   }
 })
 
@@ -76,28 +73,10 @@ test('shared parent nodes do not hide changed descendants or shift sibling patch
   const root = { type: VirtualDomElements.Div, childCount: 3 }
   const row = { type: VirtualDomElements.Div, childCount: 1 }
   const unchanged = { type: VirtualDomElements.Text, text: 'unchanged' }
-  const oldNodes = [
-    root,
-    row,
-    unchanged,
-    row,
-    { type: VirtualDomElements.Text, text: 'old' },
-    row,
-    unchanged,
-  ]
-  const newNodes = [
-    root,
-    row,
-    unchanged,
-    row,
-    { type: VirtualDomElements.Text, text: 'new' },
-    row,
-    unchanged,
-  ]
+  const oldNodes = [root, row, unchanged, row, { type: VirtualDomElements.Text, text: 'old' }, row, unchanged]
+  const newNodes = [root, row, unchanged, row, { type: VirtualDomElements.Text, text: 'new' }, row, unchanged]
   const expected: Patch[] = []
   diffTrees(arrayToTree(oldNodes), arrayToTree(newNodes), expected, [])
-  expect(diffTree(oldNodes, newNodes)).toEqual(
-    removeTrailingNavigationPatches(expected),
-  )
+  expect(diffTree(oldNodes, newNodes)).toEqual(removeTrailingNavigationPatches(expected))
   expect(diffTree(oldNodes, [...oldNodes])).toEqual([])
 })

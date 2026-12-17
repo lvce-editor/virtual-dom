@@ -94,10 +94,7 @@ void test('getRendererCommandSummary reports no-op CSS, patches, and frame spaci
     under16Ms: 1,
   })
   assert.equal(summary.jsonBytes > 0, true)
-  assert.equal(
-    getReceivedMessageJsonBytes(messages),
-    Buffer.byteLength(JSON.stringify(messages), 'utf8'),
-  )
+  assert.equal(getReceivedMessageJsonBytes(messages), Buffer.byteLength(JSON.stringify(messages), 'utf8'))
 })
 
 void test('getVirtualDomMessageSummary measures UTF-8 JSON bytes', () => {
@@ -114,11 +111,7 @@ void test('getVirtualDomMessageSummary measures UTF-8 JSON bytes', () => {
   const summary = getVirtualDomMessageSummary(calls)
 
   assert.equal(summary.count, 2)
-  assert.equal(
-    summary.jsonBytes,
-    Buffer.byteLength(JSON.stringify(calls[0]), 'utf8') +
-      Buffer.byteLength(JSON.stringify(calls[1]), 'utf8'),
-  )
+  assert.equal(summary.jsonBytes, Buffer.byteLength(JSON.stringify(calls[0]), 'utf8') + Buffer.byteLength(JSON.stringify(calls[1]), 'utf8'))
   assert.deepEqual(
     summary.methods.map(({ count, method }) => ({ count, method })),
     [

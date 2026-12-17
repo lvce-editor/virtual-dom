@@ -1,9 +1,5 @@
 import { applyDiff, createCaseRoot, text } from './broad-test-helpers.js'
-import {
-  registerEventListeners,
-  setIpc,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { registerEventListeners, setIpc, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const commands = []
 setIpc({
@@ -40,11 +36,7 @@ const runPointerTrackCase = (caseId, endEventType) => {
     }
     return originalAddEventListener.call(this, type, listener, options)
   }
-  EventTarget.prototype.removeEventListener = function (
-    type,
-    listener,
-    options,
-  ) {
+  EventTarget.prototype.removeEventListener = function (type, listener, options) {
     if (this.id === caseId) {
       removedListeners.push(type)
     }
@@ -100,9 +92,6 @@ const runPointerTrackCase = (caseId, endEventType) => {
 
 window.__virtualDomPointerTrackCleanupResult = {
   pointerUp: runPointerTrackCase('pointerup-cleanup-target', 'pointerup'),
-  lostPointerCapture: runPointerTrackCase(
-    'lostpointercapture-cleanup-target',
-    'lostpointercapture',
-  ),
+  lostPointerCapture: runPointerTrackCase('lostpointercapture-cleanup-target', 'lostpointercapture'),
 }
 window.__virtualDomDiffTestComplete = true

@@ -1,9 +1,5 @@
 import { applyDiff, createCaseRoot, text } from './broad-test-helpers.js'
-import {
-  registerEventListeners,
-  setIpc,
-  VirtualDomElements,
-} from '/dist/virtual-dom/dist/index.js'
+import { registerEventListeners, setIpc, VirtualDomElements } from '/dist/virtual-dom/dist/index.js'
 
 const commands = []
 const uid = 911
@@ -62,17 +58,13 @@ const divEvent = new MouseEvent('click', {
   bubbles: true,
   cancelable: true,
 })
-const divDispatchResult = document
-  .getElementById('conditional-div')
-  .dispatchEvent(divEvent)
+const divDispatchResult = document.getElementById('conditional-div').dispatchEvent(divEvent)
 
 const inputEvent = new MouseEvent('click', {
   bubbles: true,
   cancelable: true,
 })
-const inputDispatchResult = document
-  .getElementById('conditional-input')
-  .dispatchEvent(inputEvent)
+const inputDispatchResult = document.getElementById('conditional-input').dispatchEvent(inputEvent)
 
 window.__virtualDomConditionalPreventionResult = {
   commands,

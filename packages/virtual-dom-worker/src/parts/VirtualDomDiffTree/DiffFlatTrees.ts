@@ -2,16 +2,9 @@ import type { Patch } from '../Patch/Patch.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as PatchType from '../PatchType/PatchType.ts'
 import { compareNodes } from './CompareNodes.ts'
-import {
-  appendPatches,
-  navigateToChild,
-  navigateToParent,
-} from './DiffTrees.ts'
+import { appendPatches, navigateToChild, navigateToParent } from './DiffTrees.ts'
 
-const subtreeEnd = (
-  nodes: readonly VirtualDomNode[],
-  index: number,
-): number => {
+const subtreeEnd = (nodes: readonly VirtualDomNode[], index: number): number => {
   let remaining = 1
   while (remaining > 0 && index < nodes.length) {
     remaining += Math.max(0, Math.ceil(nodes[index].childCount || 0)) - 1
@@ -61,11 +54,7 @@ class FlatTreeDiff {
     return this.newNodes.slice(start, this.newIndex)
   }
 
-  private diffExistingChild(
-    patches: Patch[],
-    currentChildIndex: number,
-    index: number,
-  ): number {
+  private diffExistingChild(patches: Patch[], currentChildIndex: number, index: number): number {
     if (this.skipUnchangedSubtree()) {
       return currentChildIndex
     }
@@ -96,18 +85,12 @@ class FlatTreeDiff {
     return nextChildIndex
   }
 
-  private diffChildren(
-    oldCount: number,
-    newCount: number,
-    patches: Patch[],
-  ): void {
+  private diffChildren(oldCount: number, newCount: number, patches: Patch[]): void {
     let currentChildIndex = -1
     const removals: number[] = []
     for (let index = 0; index < Math.max(oldCount, newCount); index++) {
-      const oldNode =
-        index < oldCount ? this.oldNodes[this.oldIndex] : undefined
-      const newNode =
-        index < newCount ? this.newNodes[this.newIndex] : undefined
+      const oldNode = index < oldCount ? this.oldNodes[this.oldIndex] : undefined
+      const newNode = index < newCount ? this.newNodes[this.newIndex] : undefined
       if (!oldNode && !newNode) {
         break
       }
@@ -115,11 +98,7 @@ class FlatTreeDiff {
         currentChildIndex = navigateToParent(patches, currentChildIndex)
         patches.push({ type: PatchType.Add, nodes: this.takeNewSubtree() })
       } else if (newNode) {
-        currentChildIndex = this.diffExistingChild(
-          patches,
-          currentChildIndex,
-          index,
-        )
+        currentChildIndex = this.diffExistingChild(patches, currentChildIndex, index)
       } else {
         removals.push(index)
         this.oldIndex = subtreeEnd(this.oldNodes, this.oldIndex)
@@ -159,10 +138,6 @@ class FlatTreeDiff {
   }
 }
 
-export const diffFlatTrees = (
-  oldNodes: readonly VirtualDomNode[],
-  newNodes: readonly VirtualDomNode[],
-  patches: Patch[],
-): void => {
+export const diffFlatTrees = (oldNodes: readonly VirtualDomNode[], newNodes: readonly VirtualDomNode[], patches: Patch[]): void => {
   new FlatTreeDiff(oldNodes, newNodes).diff(patches)
 }

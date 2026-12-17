@@ -17,18 +17,11 @@ interface DiffState {
 }
 
 const applyPendingPatches = (state: DiffState, skip = 0): void => {
-  ApplyPendingPatches.applyPendingPatches(
-    state.patches,
-    state.pendingPatches,
-    skip,
-  )
+  ApplyPendingPatches.applyPendingPatches(state.patches, state.pendingPatches, skip)
 }
 
 const syncAncestorNavigation = (state: DiffState): void => {
-  while (
-    state.indexStack.length > 2 &&
-    state.siblingOffset === state.maxSiblingOffset
-  ) {
+  while (state.indexStack.length > 2 && state.siblingOffset === state.maxSiblingOffset) {
     state.pendingPatches.push(PatchType.NavigateParent, 0)
     state.indexStack.pop()
     state.indexStack.pop()
@@ -37,20 +30,11 @@ const syncAncestorNavigation = (state: DiffState): void => {
   }
 }
 
-const hasPendingNavigateChild = (
-  pendingPatches: readonly number[],
-): boolean => {
-  return (
-    pendingPatches.length > 0 &&
-    pendingPatches.at(-2) === PatchType.NavigateChild
-  )
+const hasPendingNavigateChild = (pendingPatches: readonly number[]): boolean => {
+  return pendingPatches.length > 0 && pendingPatches.at(-2) === PatchType.NavigateChild
 }
 
-const replaceMismatchedNode = (
-  state: DiffState,
-  oldNodes: readonly VirtualDomNode[],
-  newNodes: readonly VirtualDomNode[],
-): void => {
+const replaceMismatchedNode = (state: DiffState, oldNodes: readonly VirtualDomNode[], newNodes: readonly VirtualDomNode[]): void => {
   const skip = hasPendingNavigateChild(state.pendingPatches) ? 2 : 0
   applyPendingPatches(state, skip)
   const oldTotal = GetTotalChildCount.getTotalChildCount(oldNodes, state.i)
@@ -69,11 +53,7 @@ const replaceMismatchedNode = (
   state.j += newTotal
 }
 
-const updateTextNode = (
-  state: DiffState,
-  oldNode: VirtualDomNode,
-  newNode: VirtualDomNode,
-): void => {
+const updateTextNode = (state: DiffState, oldNode: VirtualDomNode, newNode: VirtualDomNode): void => {
   if (oldNode.text !== newNode.text) {
     if (state.siblingOffset !== 0) {
       state.pendingPatches.push(PatchType.NavigateSibling, state.siblingOffset)
@@ -89,12 +69,7 @@ const updateTextNode = (
   state.siblingOffset++
 }
 
-const hasAttributeChanges = (
-  oldNode: VirtualDomNode,
-  newNode: VirtualDomNode,
-  oldKeys: readonly string[],
-  newKeys: readonly string[],
-): boolean => {
+const hasAttributeChanges = (oldNode: VirtualDomNode, newNode: VirtualDomNode, oldKeys: readonly string[], newKeys: readonly string[]): boolean => {
   for (const key of newKeys) {
     if (oldNode[key] !== newNode[key]) {
       return true
@@ -108,11 +83,7 @@ const hasAttributeChanges = (
   return false
 }
 
-const applyAttributeChanges = (
-  state: DiffState,
-  oldNode: VirtualDomNode,
-  newNode: VirtualDomNode,
-): void => {
+const applyAttributeChanges = (state: DiffState, oldNode: VirtualDomNode, newNode: VirtualDomNode): void => {
   const oldKeys = GetKeys.getKeys(oldNode)
   const newKeys = GetKeys.getKeys(newNode)
   if (!hasAttributeChanges(oldNode, newNode, oldKeys, newKeys)) {
@@ -150,11 +121,7 @@ const enterChildLevel = (state: DiffState, childCount: number): void => {
   state.j++
 }
 
-const removeOldChildren = (
-  state: DiffState,
-  oldNodes: readonly VirtualDomNode[],
-  childCount: number,
-): void => {
+const removeOldChildren = (state: DiffState, oldNodes: readonly VirtualDomNode[], childCount: number): void => {
   applyPendingPatches(state)
   for (let k = 0; k < childCount; k++) {
     state.patches.push({
@@ -167,10 +134,7 @@ const removeOldChildren = (
   state.siblingOffset++
 }
 
-const addNewChildren = (
-  state: DiffState,
-  newNodes: readonly VirtualDomNode[],
-): void => {
+const addNewChildren = (state: DiffState, newNodes: readonly VirtualDomNode[]): void => {
   applyPendingPatches(state)
   const total = GetTotalChildCount.getTotalChildCount(newNodes, state.j)
   state.patches.push({
@@ -181,10 +145,7 @@ const addNewChildren = (
   state.j += total
 }
 
-const removeRemainingOldNodes = (
-  state: DiffState,
-  oldNodes: readonly VirtualDomNode[],
-): void => {
+const removeRemainingOldNodes = (state: DiffState, oldNodes: readonly VirtualDomNode[]): void => {
   while (state.i < oldNodes.length) {
     if (state.indexStack.length !== 2) {
       state.patches.push({
@@ -201,19 +162,13 @@ const removeRemainingOldNodes = (
   }
 }
 
-const addRemainingNewNodes = (
-  state: DiffState,
-  newNodes: readonly VirtualDomNode[],
-): void => {
+const addRemainingNewNodes = (state: DiffState, newNodes: readonly VirtualDomNode[]): void => {
   if (state.j < newNodes.length && state.pendingPatches.length === 0) {
     syncAncestorNavigation(state)
   }
   applyPendingPatches(state)
   while (state.j < newNodes.length) {
-    if (
-      state.siblingOffset > 0 &&
-      state.siblingOffset < state.maxSiblingOffset
-    ) {
+    if (state.siblingOffset > 0 && state.siblingOffset < state.maxSiblingOffset) {
       state.patches.push({
         index: state.siblingOffset,
         type: PatchType.NavigateSibling,
@@ -229,10 +184,7 @@ const addRemainingNewNodes = (
   }
 }
 
-export const diff = (
-  oldNodes: readonly VirtualDomNode[],
-  newNodes: readonly VirtualDomNode[],
-): readonly Patch[] => {
+export const diff = (oldNodes: readonly VirtualDomNode[], newNodes: readonly VirtualDomNode[]): readonly Patch[] => {
   const state: DiffState = {
     i: 0,
     j: 0,
@@ -254,10 +206,7 @@ export const diff = (
       continue
     }
 
-    if (
-      oldNode.type === VirtualDomElements.Text &&
-      newNode.type === VirtualDomElements.Text
-    ) {
+    if (oldNode.type === VirtualDomElements.Text && newNode.type === VirtualDomElements.Text) {
       updateTextNode(state, oldNode, newNode)
       continue
     }

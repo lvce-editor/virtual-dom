@@ -12,9 +12,7 @@ export const registerEventListeners = (id, eventListeners): void => {
   listeners[id] = map
 }
 
-export const getEventListenerMap = (
-  id: string | number,
-): EventMap | undefined => {
+export const getEventListenerMap = (id: string | number): EventMap | undefined => {
   const map = listeners[id]
   return map
 }

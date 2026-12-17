@@ -36,10 +36,7 @@ export const renderIncremental = ($Parent, dom): void => {
 */
 export const render = (
   elements: readonly VirtualDomNode[],
-  ...[eventMap = {}, newEventMap = {}]: readonly [
-    eventMap?: EventMap,
-    newEventMap?: EventMap,
-  ]
+  ...[eventMap = {}, newEventMap = {}]: readonly [eventMap?: EventMap, newEventMap?: EventMap]
 ): HTMLElement => {
   const $Root = document.createElement('div')
   RenderInternal.renderInternal($Root, elements, eventMap, newEventMap)

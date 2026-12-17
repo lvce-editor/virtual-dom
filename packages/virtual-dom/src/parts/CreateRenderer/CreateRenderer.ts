@@ -14,25 +14,8 @@ export interface RendererOptions {
   readonly cache?: { readonly dom?: number; readonly text?: number }
 }
 
-const safeTags = new Set([
-  'div',
-  'span',
-  'p',
-  'section',
-  'header',
-  'footer',
-  'main',
-  'nav',
-])
-const safeProps = new Set([
-  'type',
-  'childCount',
-  'id',
-  'className',
-  'title',
-  'role',
-  'style',
-])
+const safeTags = new Set(['div', 'span', 'p', 'section', 'header', 'footer', 'main', 'nav'])
+const safeProps = new Set(['type', 'childCount', 'id', 'className', 'title', 'role', 'style'])
 
 const validateLimit = (limit: number): number => {
   if (!Number.isSafeInteger(limit) || limit < 0) {
@@ -45,18 +28,10 @@ const validateLimit = (limit: number): number => {
 Experimental: exclusively owns its rendered trees until dispose is called.
 */
 export interface Renderer {
-  readonly applyPatch: (
-    element: Node,
-    patches: readonly Patch[],
-    eventMap?: EventMap,
-    id?: string | number,
-  ) => void
+  readonly applyPatch: (element: Node, patches: readonly Patch[], eventMap?: EventMap, id?: string | number) => void
   readonly clearCache: () => void
   readonly dispose: (root: HTMLElement) => void
-  readonly render: (
-    nodes: readonly VirtualDomNode[],
-    ...maps: readonly [eventMap?: EventMap, newEventMap?: EventMap]
-  ) => HTMLElement
+  readonly render: (nodes: readonly VirtualDomNode[], ...maps: readonly [eventMap?: EventMap, newEventMap?: EventMap]) => HTMLElement
   readonly renderInto: (
     parent: HTMLElement,
     nodes: readonly VirtualDomNode[],
@@ -86,11 +61,7 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
     rootByNode.set(node, activeRoot)
   }
 
-  const renderElement = (
-    node: VirtualDomNode,
-    eventMap: EventMap,
-    newEventMap?: EventMap,
-  ): Node => {
+  const renderElement = (node: VirtualDomNode, eventMap: EventMap, newEventMap?: EventMap): Node => {
     if (node.type === VirtualDomElements.Reference) {
       return VirtualDomElement.render(node, eventMap, newEventMap)
     }
@@ -101,10 +72,7 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
       result = text
     } else {
       const tag = ElementTagMap.getElementTag(node.type)
-      const index = elements.findIndex(
-        (element) =>
-          element.localName === tag && element.ownerDocument === document,
-      )
+      const index = elements.findIndex((element) => element.localName === tag && element.ownerDocument === document)
       if (index === -1) {
         result = VirtualDomElement.render(node, eventMap, newEventMap)
       } else {
@@ -115,13 +83,7 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
       recyclable.delete(result)
       if (
         safeTags.has(tag) &&
-        Object.keys(node).every(
-          (key) =>
-            safeProps.has(key) ||
-            key.startsWith('aria-') ||
-            key.startsWith('data-') ||
-            key.startsWith('on'),
-        )
+        Object.keys(node).every((key) => safeProps.has(key) || key.startsWith('aria-') || key.startsWith('data-') || key.startsWith('on'))
       ) {
         recyclable.add(result)
       }
@@ -147,11 +109,7 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
     } else if (node instanceof Element) {
       AttachEvent.detachAll(node)
       node.replaceChildren()
-      if (
-        node instanceof HTMLElement &&
-        recyclable.has(node) &&
-        Object.getOwnPropertyNames(node).length === 0
-      ) {
+      if (node instanceof HTMLElement && recyclable.has(node) && Object.getOwnPropertyNames(node).length === 0) {
         for (const name of node.getAttributeNames()) {
           node.removeAttribute(name)
         }
@@ -181,22 +139,13 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
 
   const render = (
     nodes: readonly VirtualDomNode[],
-    ...[eventMap = {}, newEventMap = {}]: readonly [
-      eventMap?: EventMap,
-      newEventMap?: EventMap,
-    ]
+    ...[eventMap = {}, newEventMap = {}]: readonly [eventMap?: EventMap, newEventMap?: EventMap]
   ): HTMLElement => {
     const root = document.createElement('div')
     rootNodes.set(root, new Set())
     activeRoot = root
     try {
-      RenderInternal.renderInternal(
-        root,
-        nodes,
-        eventMap,
-        newEventMap,
-        renderElement,
-      )
+      RenderInternal.renderInternal(root, nodes, eventMap, newEventMap, renderElement)
     } finally {
       activeRoot = undefined
     }
@@ -206,10 +155,7 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
   const renderInto = (
     parent: HTMLElement,
     nodes: readonly VirtualDomNode[],
-    ...[eventMap = {}, newEventMap = {}]: readonly [
-      eventMap?: EventMap,
-      newEventMap?: EventMap,
-    ]
+    ...[eventMap = {}, newEventMap = {}]: readonly [eventMap?: EventMap, newEventMap?: EventMap]
   ): void => {
     dispose(parent)
     const root = render(nodes, eventMap, newEventMap)
@@ -229,12 +175,7 @@ export const createRenderer = (options: RendererOptions = {}): Renderer => {
     return undefined
   }
 
-  const applyPatch = (
-    element: Node,
-    patches: readonly Patch[],
-    eventMap = {},
-    id: string | number = 0,
-  ): void => {
+  const applyPatch = (element: Node, patches: readonly Patch[], eventMap = {}, id: string | number = 0): void => {
     const root = getRoot(element)
     activeRoot = root
     try {
