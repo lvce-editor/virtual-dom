@@ -80,3 +80,33 @@ test('shared parent nodes do not hide changed descendants or shift sibling patch
   expect(diffTree(oldNodes, newNodes)).toEqual(removeTrailingNavigationPatches(expected))
   expect(diffTree(oldNodes, [...oldNodes])).toEqual([])
 })
+
+test('skips unchanged subtrees with fresh node objects and merges navigation into changed ones', () => {
+  const oldNodes: VirtualDomNode[] = [
+    { type: VirtualDomElements.Div, childCount: 3 },
+    { type: VirtualDomElements.Div, className: 'a', childCount: 1 },
+    { type: VirtualDomElements.Text, text: 'a' },
+    { type: VirtualDomElements.Div, childCount: 1 },
+    { type: VirtualDomElements.Span, childCount: 1 },
+    { type: VirtualDomElements.Text, text: 'b' },
+    { type: VirtualDomElements.Div, childCount: 0 },
+  ]
+  const newNodes: VirtualDomNode[] = [
+    { type: VirtualDomElements.Div, childCount: 3 },
+    { type: VirtualDomElements.Div, className: 'a', childCount: 1 },
+    { type: VirtualDomElements.Text, text: 'a' },
+    { type: VirtualDomElements.Div, childCount: 1 },
+    { type: VirtualDomElements.Span, childCount: 1 },
+    { type: VirtualDomElements.Text, text: 'c' },
+    { type: VirtualDomElements.Div, childCount: 1 },
+    { type: VirtualDomElements.Text, text: 'new' },
+  ]
+  const expected: Patch[] = [
+    { type: 18, navigations: [7, 1, 7, 0, 7, 0] },
+    { type: 1, value: 'c' },
+    { type: 18, navigations: [8, 0, 8, 0, 10, 2] },
+    { type: 6, nodes: [{ type: VirtualDomElements.Text, text: 'new' }] },
+  ]
+
+  expect(diffTree(oldNodes, newNodes)).toEqual(expected)
+})
