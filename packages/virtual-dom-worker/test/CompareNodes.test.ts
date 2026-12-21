@@ -1,5 +1,6 @@
 import { expect, test } from '@jest/globals'
 import { VirtualDomElements } from '@lvce-editor/constants'
+import type { Patch } from '../src/parts/Patch/Patch.ts'
 import type { VirtualDomNode } from '../src/parts/VirtualDomNode/VirtualDomNode.ts'
 import * as PatchType from '../src/parts/PatchType/PatchType.ts'
 import { text } from '../src/parts/Text/Text.ts'
@@ -307,5 +308,42 @@ test('compareNodes - reference node attributes changed', () => {
       key: 'data-state',
       value: 'autumn',
     },
+  ])
+})
+
+test('hasNodeChanges - false for equal nodes with different identity and childCount', () => {
+  const oldNode: VirtualDomNode = { type: VirtualDomElements.Div, childCount: 1, className: 'a' }
+  const newNode: VirtualDomNode = { type: VirtualDomElements.Div, childCount: 2, className: 'a' }
+
+  expect(CompareNodes.hasNodeChanges(oldNode, newNode)).toBe(false)
+})
+
+test('hasNodeChanges - true for changed, added and removed attributes', () => {
+  const oldNode: VirtualDomNode = { type: VirtualDomElements.Div, className: 'a' }
+
+  expect(CompareNodes.hasNodeChanges(oldNode, { type: VirtualDomElements.Div, className: 'b' })).toBe(true)
+  expect(CompareNodes.hasNodeChanges(oldNode, { type: VirtualDomElements.Div, className: 'a', title: 't' })).toBe(true)
+  expect(CompareNodes.hasNodeChanges(oldNode, { type: VirtualDomElements.Div })).toBe(true)
+})
+
+test('hasNodeChanges - text nodes compare only text', () => {
+  expect(CompareNodes.hasNodeChanges(text('a'), text('a'))).toBe(false)
+  expect(CompareNodes.hasNodeChanges(text('a'), text('b'))).toBe(true)
+})
+
+test('hasNodeChanges - reference uid change counts as a change', () => {
+  const oldNode: VirtualDomNode = { type: VirtualDomElements.Reference, uid: 1, title: 'x' }
+
+  expect(CompareNodes.hasNodeChanges(oldNode, { type: VirtualDomElements.Reference, uid: 1, title: 'x' })).toBe(false)
+  expect(CompareNodes.hasNodeChanges(oldNode, { type: VirtualDomElements.Reference, uid: 2, title: 'x' })).toBe(true)
+})
+
+test('appendNodePatches - appends to an existing patch list', () => {
+  const patches: Patch[] = [{ type: PatchType.NavigateChild, index: 0 }]
+  CompareNodes.appendNodePatches({ type: VirtualDomElements.Div, title: 'a' }, { type: VirtualDomElements.Div, title: 'b' }, patches)
+
+  expect(patches).toEqual([
+    { type: PatchType.NavigateChild, index: 0 },
+    { type: PatchType.SetAttribute, key: 'title', value: 'b' },
   ])
 })
