@@ -4,8 +4,9 @@ import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as IsKey from '../IsKey/IsKey.ts'
 import * as PatchType from '../PatchType/PatchType.ts'
 
+// Callers pass own keys only (from Object.keys), so inherited props are never attributes.
 const isAttribute = (node: VirtualDomNode, key: string): boolean => {
-  return Object.hasOwn(node, key) && IsKey.isKey(key) && (node.type !== VirtualDomElements.Reference || key !== 'uid')
+  return IsKey.isKey(key) && (node.type !== VirtualDomElements.Reference || key !== 'uid')
 }
 
 // A different reference owns a different DOM element, so its props must
@@ -15,12 +16,13 @@ const isReferenceChanged = (oldNode: VirtualDomNode, newNode: VirtualDomNode): b
 }
 
 const hasAttributeChanges = (oldNode: VirtualDomNode, newNode: VirtualDomNode): boolean => {
-  for (const key in newNode) {
+  // eslint-disable-next-line unicorn/prefer-object-iterable-methods -- hot path for every compared node; Object.entries allocates a pair per key and measured slower
+  for (const key of Object.keys(newNode)) {
     if (isAttribute(newNode, key) && oldNode[key] !== newNode[key]) {
       return true
     }
   }
-  for (const key in oldNode) {
+  for (const key of Object.keys(oldNode)) {
     if (isAttribute(oldNode, key) && !Object.hasOwn(newNode, key)) {
       return true
     }
@@ -30,21 +32,21 @@ const hasAttributeChanges = (oldNode: VirtualDomNode, newNode: VirtualDomNode): 
 
 const compareAttributes = (oldNode: VirtualDomNode, newNode: VirtualDomNode, referenceChanged: boolean, patches: Patch[]): void => {
   // Check for attribute changes
-  for (const key in newNode) {
+  for (const [key, value] of Object.entries(newNode)) {
     if (!isAttribute(newNode, key)) {
       continue
     }
-    if (referenceChanged || oldNode[key] !== newNode[key]) {
+    if (referenceChanged || oldNode[key] !== value) {
       patches.push({
         type: PatchType.SetAttribute,
         key,
-        value: newNode[key],
+        value,
       })
     }
   }
 
   // Check for removed attributes
-  for (const key in oldNode) {
+  for (const key of Object.keys(oldNode)) {
     if (!isAttribute(oldNode, key)) {
       continue
     }

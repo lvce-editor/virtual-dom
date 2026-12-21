@@ -110,3 +110,20 @@ test('skips unchanged subtrees with fresh node objects and merges navigation int
 
   expect(diffTree(oldNodes, newNodes)).toEqual(expected)
 })
+
+const createNodesWithInvalidChildCounts = (text: string): VirtualDomNode[] => [
+  { type: VirtualDomElements.Div, childCount: 2.5 },
+  { type: VirtualDomElements.Div, childCount: -1 },
+  { type: VirtualDomElements.Span, childCount: NaN },
+  { type: VirtualDomElements.Div, childCount: 0.5 },
+  { type: VirtualDomElements.Text, text },
+]
+
+test('invalid child counts are normalized like arrayToTree', () => {
+  const oldNodes = createNodesWithInvalidChildCounts('a')
+  const newNodes = createNodesWithInvalidChildCounts('b')
+  const expected: Patch[] = []
+  diffTrees(arrayToTree(oldNodes), arrayToTree(newNodes), expected, [])
+
+  expect(diffTree(oldNodes, newNodes)).toEqual(removeTrailingNavigationPatches(expected))
+})
