@@ -51,11 +51,8 @@ export const replace = (
   eventMap: EventMap = {},
   renderElement?: typeof RenderElement,
 ): Node => {
-  // Create a temporary container to render the new nodes
-  const $Temp = document.createElement('div')
-  RenderInternal.renderInternal($Temp, nodes, eventMap, eventMap, renderElement)
-  // Replace the current element with the new node(s)
-  const $NewNode = $Temp.firstChild
+  // Render the new subtree detached; only its first root replaces the element.
+  const $NewNode = RenderInternal.renderFirstRoot(nodes, eventMap, eventMap, renderElement)
 
   if (!$NewNode) {
     // No node was created, just remove the old element
