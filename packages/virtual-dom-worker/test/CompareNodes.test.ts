@@ -342,7 +342,7 @@ test('appendNodePatches - appends to an existing patch list', () => {
   const patches: Patch[] = [{ type: PatchType.NavigateChild, index: 0 }]
   CompareNodes.appendNodePatches({ type: VirtualDomElements.Div, title: 'a' }, { type: VirtualDomElements.Div, title: 'b' }, patches)
 
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     { type: PatchType.NavigateChild, index: 0 },
     { type: PatchType.SetAttribute, key: 'title', value: 'b' },
   ])
