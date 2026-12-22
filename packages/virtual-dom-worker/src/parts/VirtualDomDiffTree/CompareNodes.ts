@@ -8,6 +8,26 @@ const isAttribute = (node: VirtualDomNode, key: string): boolean => {
   return Object.hasOwn(node, key) && IsKey.isKey(key) && (node.type !== VirtualDomElements.Reference || key !== 'uid')
 }
 
+// A different reference owns a different DOM element, so its props must
+// be applied even when they match the previous reference's props.
+const isReferenceChanged = (oldNode: VirtualDomNode, newNode: VirtualDomNode): boolean => {
+  return oldNode.type === VirtualDomElements.Reference && oldNode.uid !== newNode.uid
+}
+
+const hasAttributeChanges = (oldNode: VirtualDomNode, newNode: VirtualDomNode): boolean => {
+  for (const key in newNode) {
+    if (isAttribute(newNode, key) && oldNode[key] !== newNode[key]) {
+      return true
+    }
+  }
+  for (const key in oldNode) {
+    if (isAttribute(oldNode, key) && !Object.hasOwn(newNode, key)) {
+      return true
+    }
+  }
+  return false
+}
+
 const compareAttributes = (oldNode: VirtualDomNode, newNode: VirtualDomNode, referenceChanged: boolean, patches: Patch[]): void => {
   // Check for attribute changes
   for (const key in newNode) {
@@ -37,18 +57,26 @@ const compareAttributes = (oldNode: VirtualDomNode, newNode: VirtualDomNode, ref
   }
 }
 
-export const compareNodes = (oldNode: VirtualDomNode, newNode: VirtualDomNode): Patch[] | null => {
-  // Check if node type changed - return null to signal incompatible nodes
-  // (caller should handle this with a Replace operation)
-  if (oldNode.type !== newNode.type) {
-    return null
+/**
+Whether two nodes of the same type need any patches. Allocates nothing,
+so unchanged nodes (the common case) stay cheap.
+*/
+export const hasNodeChanges = (oldNode: VirtualDomNode, newNode: VirtualDomNode): boolean => {
+  if (isReferenceChanged(oldNode, newNode)) {
+    return true
   }
+  if (oldNode.type === VirtualDomElements.Text && newNode.type === VirtualDomElements.Text) {
+    return oldNode.text !== newNode.text
+  }
+  return hasAttributeChanges(oldNode, newNode)
+}
 
-  const patches: Patch[] = []
-
-  // A different reference owns a different DOM element, so its props must
-  // be applied even when they match the previous reference's props.
-  const referenceChanged = oldNode.type === VirtualDomElements.Reference && oldNode.uid !== newNode.uid
+/**
+Appends the patches needed to turn oldNode into newNode. Both nodes must
+have the same type.
+*/
+export const appendNodePatches = (oldNode: VirtualDomNode, newNode: VirtualDomNode, patches: Patch[]): void => {
+  const referenceChanged = isReferenceChanged(oldNode, newNode)
   if (referenceChanged) {
     patches.push({
       type: PatchType.SetReferenceNodeUid,
@@ -56,7 +84,6 @@ export const compareNodes = (oldNode: VirtualDomNode, newNode: VirtualDomNode): 
     })
   }
 
-  // Handle text nodes
   if (oldNode.type === VirtualDomElements.Text && newNode.type === VirtualDomElements.Text) {
     if (oldNode.text !== newNode.text) {
       patches.push({
@@ -64,10 +91,19 @@ export const compareNodes = (oldNode: VirtualDomNode, newNode: VirtualDomNode): 
         value: newNode.text as string,
       })
     }
-    return patches
+    return
   }
 
   compareAttributes(oldNode, newNode, referenceChanged, patches)
+}
 
+export const compareNodes = (oldNode: VirtualDomNode, newNode: VirtualDomNode): Patch[] | null => {
+  // Check if node type changed - return null to signal incompatible nodes
+  // (caller should handle this with a Replace operation)
+  if (oldNode.type !== newNode.type) {
+    return null
+  }
+  const patches: Patch[] = []
+  appendNodePatches(oldNode, newNode, patches)
   return patches
 }

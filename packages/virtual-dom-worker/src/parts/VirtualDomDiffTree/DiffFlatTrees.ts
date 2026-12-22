@@ -2,7 +2,7 @@ import type { Patch } from '../Patch/Patch.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as AppendNavigationPatch from '../AppendNavigationPatch/AppendNavigationPatch.ts'
 import * as PatchType from '../PatchType/PatchType.ts'
-import { compareNodes } from './CompareNodes.ts'
+import { appendNodePatches, hasNodeChanges } from './CompareNodes.ts'
 import { navigateToParent } from './DiffTrees.ts'
 
 const subtreeEnd = (nodes: readonly VirtualDomNode[], index: number): number => {
@@ -92,8 +92,7 @@ class FlatTreeDiff {
     }
     const oldNode = this.oldNodes[this.oldIndex]
     const newNode = this.newNodes[this.newIndex]
-    const nodePatches = compareNodes(oldNode, newNode)
-    if (nodePatches === null) {
+    if (oldNode.type !== newNode.type) {
       this.queueNavigationToChild(currentChildIndex, index)
       this.flushPendingNavigations(patches)
       this.oldIndex = subtreeEnd(this.oldNodes, this.oldIndex)
@@ -105,15 +104,16 @@ class FlatTreeDiff {
     this.newIndex++
     const oldChildCount = oldNode.childCount || 0
     const newChildCount = newNode.childCount || 0
-    if (oldChildCount === 0 && newChildCount === 0 && nodePatches.length === 0) {
+    const nodeChanged = hasNodeChanges(oldNode, newNode)
+    if (oldChildCount === 0 && newChildCount === 0 && !nodeChanged) {
       return currentChildIndex
     }
     const pendingStart = this.pendingCount
     const flushCountBefore = this.flushCount
     this.queueNavigationToChild(currentChildIndex, index)
-    if (nodePatches.length > 0) {
+    if (nodeChanged) {
       this.flushPendingNavigations(patches)
-      patches.push(...nodePatches)
+      appendNodePatches(oldNode, newNode, patches)
     }
     if (oldChildCount > 0 || newChildCount > 0) {
       this.diffChildren(oldChildCount, newChildCount, patches)
@@ -161,14 +161,13 @@ class FlatTreeDiff {
     }
     const oldNode = this.oldNodes[0]
     const newNode = this.newNodes[0]
-    const nodePatches = compareNodes(oldNode, newNode)
-    if (nodePatches === null) {
+    if (oldNode.type !== newNode.type) {
       patches.push({ type: PatchType.Replace, nodes: this.takeNewSubtree() })
       return
     }
     this.oldIndex++
     this.newIndex++
-    patches.push(...nodePatches)
+    appendNodePatches(oldNode, newNode, patches)
     this.diffChildren(oldNode.childCount || 0, newNode.childCount || 0, patches)
   }
 
