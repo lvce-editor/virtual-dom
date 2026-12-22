@@ -125,5 +125,5 @@ test('invalid child counts are normalized like arrayToTree', () => {
   const expected: Patch[] = []
   diffTrees(arrayToTree(oldNodes), arrayToTree(newNodes), expected, [])
 
-  expect(diffTree(oldNodes, newNodes)).toEqual(removeTrailingNavigationPatches(expected))
+  expect(diffTree(oldNodes, newNodes)).toStrictEqual(removeTrailingNavigationPatches(expected))
 })
