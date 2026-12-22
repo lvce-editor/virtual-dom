@@ -18,7 +18,7 @@ test('compareNodes - inherited attributes do not become DOM attributes', () => {
     title: 'new title',
   })
 
-  expect(CompareNodes.compareNodes(oldNode, newNode)).toEqual([
+  expect(CompareNodes.compareNodes(oldNode, newNode)).toStrictEqual([
     { type: PatchType.SetAttribute, key: 'title', value: 'new title' },
     { type: PatchType.RemoveAttribute, key: 'className' },
   ])
@@ -34,7 +34,7 @@ test('compareNodes - identical nodes', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([])
+  expect(patches).toStrictEqual([])
 })
 
 test('compareNodes - node type changed returns null', () => {
@@ -55,7 +55,7 @@ test('compareNodes - text node changed', () => {
   const oldNode = text('hello')
   const newNode = text('world')
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetText,
       value: 'world',
@@ -67,7 +67,7 @@ test('compareNodes - text node unchanged', () => {
   const oldNode = text('hello')
   const newNode = text('hello')
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([])
+  expect(patches).toStrictEqual([])
 })
 
 test('compareNodes - attribute added', () => {
@@ -81,7 +81,7 @@ test('compareNodes - attribute added', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -102,7 +102,7 @@ test('compareNodes - attribute changed', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -122,7 +122,7 @@ test('compareNodes - attribute removed', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveAttribute,
       key: 'className',
@@ -144,7 +144,7 @@ test('compareNodes - multiple attributes changed', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -174,7 +174,7 @@ test('compareNodes - mixed attribute changes', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'id',
@@ -204,7 +204,7 @@ test('compareNodes - data attributes', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'data-testid',
@@ -232,7 +232,7 @@ test('compareNodes - ARIA attributes', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'aria-label',
@@ -257,7 +257,7 @@ test('compareNodes - reference node uid changed', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetReferenceNodeUid,
       uid: 'ref-2',
@@ -277,7 +277,7 @@ test('compareNodes - reference node uid unchanged', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([])
+  expect(patches).toStrictEqual([])
 })
 
 test('compareNodes - reference node attributes changed', () => {
@@ -296,7 +296,7 @@ test('compareNodes - reference node attributes changed', () => {
     childCount: 0,
   }
   const patches = CompareNodes.compareNodes(oldNode, newNode)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',

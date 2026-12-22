@@ -53,7 +53,7 @@ test('getEventListenerArg - event.dropId retains ordered drop data', async () =>
   if (items[1].kind !== 'file') {
     throw new Error('Expected file item')
   }
-  await expect(items[1].fileSystemHandle).resolves.toEqual(handle)
+  await expect(items[1].fileSystemHandle).resolves.toStrictEqual(handle)
 })
 
 test('getEventListenerArg - event.dropId is unique and one-shot', () => {
@@ -62,9 +62,9 @@ test('getEventListenerArg - event.dropId is unique and one-shot', () => {
   const second = getEventListenerArg('event.dropId', event) as number
 
   expect(first).not.toBe(second)
-  expect(acquire(first)).toEqual([])
+  expect(acquire(first)).toStrictEqual([])
   expect(() => acquire(first)).toThrow('Drop data not found')
-  expect(acquire(second)).toEqual([])
+  expect(acquire(second)).toStrictEqual([])
 })
 
 test('getEventListenerArg - event.dropId is only available for drops', () => {
@@ -94,7 +94,7 @@ test('drop data can be registered from retained items', async () => {
   if (items[0].kind !== 'file') {
     throw new Error('Expected file item')
   }
-  await expect(items[0].fileSystemHandle).resolves.toEqual(handle)
+  await expect(items[0].fileSystemHandle).resolves.toStrictEqual(handle)
   expect(() => acquire(id)).toThrow('Drop data not found')
 })
 
@@ -126,13 +126,13 @@ test('getEventListenerArg - event.clipboardData.files returns pasted files array
 
   const result = getEventListenerArg('event.clipboardData.files', event)
 
-  expect(result).toEqual([firstFile, secondFile])
+  expect(result).toStrictEqual([firstFile, secondFile])
 })
 
 test('getEventListenerArg - event.clipboardData.files returns empty array without clipboard data', () => {
   const result = getEventListenerArg('event.clipboardData.files', {})
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getEventListenerArg - clipboard data ids retain native files', async () => {
@@ -155,7 +155,7 @@ test('getEventListenerArg - clipboard data ids retain native files', async () =>
 
   const ids = getEventListenerArg('event.clipboardData.files2', event) as readonly number[]
 
-  await expect(getFileHandles(ids)).resolves.toEqual([{ kind: 'file-legacy', type: 'text/plain', value: file }])
+  await expect(getFileHandles(ids)).resolves.toStrictEqual([{ kind: 'file-legacy', type: 'text/plain', value: file }])
 })
 
 test('getEventListenerArg - clipboard files fall back when file system handle is unavailable', async (): Promise<void> => {
@@ -175,11 +175,11 @@ test('getEventListenerArg - clipboard files fall back when file system handle is
 
   const ids = getEventListenerArg('event.clipboardData.files2', event) as readonly number[]
 
-  await expect(getFileHandles(ids)).resolves.toEqual([{ kind: 'file-legacy', type: 'image/png', value: file }])
+  await expect(getFileHandles(ids)).resolves.toStrictEqual([{ kind: 'file-legacy', type: 'image/png', value: file }])
 })
 
 test('getEventListenerArg - clipboard data ids are empty without clipboard data', () => {
-  expect(getEventListenerArg('event.clipboardData.files2', {})).toEqual([])
+  expect(getEventListenerArg('event.clipboardData.files2', {})).toStrictEqual([])
 })
 
 test('getEventListenerArg - clipboard text returns plain text', () => {
