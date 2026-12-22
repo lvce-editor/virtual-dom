@@ -8,7 +8,12 @@ export type { RetainedDropItem } from '../DropData/DropData.ts'
 export type * from '../IDragInfo/IDragInfo.ts'
 export { get as getViewletInstance, set as setViewletInstance } from '../Instances/Instances.ts'
 export { setIpc } from '../IpcState/IpcState.ts'
-export { registerEventListeners } from '../RegisterEventListeners/RegisterEventListeners.ts'
+export {
+  registerEventListeners,
+  registerEventListenerSet,
+  setEventListenerSet,
+  unregisterEventListeners,
+} from '../RegisterEventListeners/RegisterEventListeners.ts'
 export { rememberFocus } from '../RememberFocus/RememberFocus.ts'
 export { render, renderInto } from '../VirtualDom/VirtualDom.ts'
 export * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts'
