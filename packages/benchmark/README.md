@@ -26,8 +26,8 @@ The Explorer benchmark downloads the explorer-view e2e tests, starts
 `@lvce-editor/server`, loads `/tests/_all.html` once using Explorer's
 `--reuse-page` mode, applies Explorer's per-test workspace and sidebar reset,
 and records browser-wide V8 CPU samples for the page and its workers. The
-workload is pinned to the explorer-view `v7.27.1` release and verified against
-commit `78ce679f96fd5b3f4b7840826f4ce77b1f60852d`:
+workload is pinned to the explorer-view `v7.66.0` release and verified against
+commit `2000e5bb392d1c375ed35749cd159d0db633a6cf`:
 
 ```sh
 npm run benchmark:detailed
@@ -45,8 +45,8 @@ when that caller is present on the stack.
 
 The activity bar benchmark uses the same profiling process with the
 activity-bar-worker e2e suite. The workload is pinned to
-activity-bar-worker `v7.23.0` at commit
-`25836d6423028fe7e4d28d0db951397eef78e43b`:
+activity-bar-worker `v7.32.0` at commit
+`d63627f213555636ae1be7db720a16ecadee1a47`:
 
 ```sh
 npm run benchmark:activity-bar
@@ -54,14 +54,14 @@ npm run benchmark:activity-bar
 
 Its report is written to
 `packages/benchmark/dist/activity-bar-benchmark`, which is published as a
-separate GitHub Pages route. Three account context-menu tests are retained in
-the profile and reported as allowed failures because the generic benchmark
-server does not provide their signed-in account states. Any other test failure
-still fails the benchmark job.
+separate GitHub Pages route. Tests that cannot pass on the generic benchmark
+server, such as those needing bundled extension fixtures, are retained in the
+profile and reported as allowed failures. Any other test failure still fails the
+benchmark job.
 
 The About benchmark profiles the about-view e2e suite. The workload is pinned
-to about-view `v7.22.0` at commit
-`6bfd0c1862208d3710541223fef1c8672c05bf25`:
+to about-view `v7.42.0` at commit
+`ae7f276b20b83c5208fd20817da40120834f87b0`:
 
 ```sh
 npm run benchmark:about-view
@@ -71,8 +71,8 @@ Its report is written to `packages/benchmark/dist/about-view-benchmark` and is
 published as a separate GitHub Pages route.
 
 The Title Bar benchmark profiles the title-bar-worker e2e suite. The workload
-is pinned to title-bar-worker `v4.19.0` at commit
-`4a72984401ceac702c696b733180d0440fdb3eee`:
+is pinned to title-bar-worker `v4.34.0` at commit
+`89def3468b7140c32a6374a32132992b019da9a9`:
 
 ```sh
 npm run benchmark:title-bar
