@@ -13,6 +13,7 @@ import {
   explorerAllowedFailures,
   titleBarAllowedFailures,
 } from '../AllowedFailures/AllowedFailures.ts'
+import { getDomRenderSummary } from '../DomRenderSummary/DomRenderSummary.ts'
 import { getExplorerViewTests } from '../ExplorerView/ExplorerView.ts'
 import { prepareAboutViewServer } from '../PrepareAboutViewServer/PrepareAboutViewServer.ts'
 import { prepareRendererMessageCapture } from '../PrepareRendererMessageCapture/PrepareRendererMessageCapture.ts'
@@ -41,6 +42,7 @@ interface WorkloadOptions {
 interface WorkloadResult {
   readonly browserVersion: string
   readonly messages: {
+    readonly domRenders: ReturnType<typeof getDomRenderSummary>
     readonly received: number
     readonly receivedJsonBytes: number
     readonly receivedPath: string
@@ -166,6 +168,7 @@ const runWorkload = async (options: WorkloadOptions, timeout: number, filter: st
   return {
     browserVersion,
     messages: {
+      domRenders: getDomRenderSummary(receivedMessages),
       received: receivedMessages.length,
       receivedJsonBytes: getReceivedMessageJsonBytes(receivedMessages),
       receivedPath,

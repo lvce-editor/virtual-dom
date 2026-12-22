@@ -96,13 +96,14 @@ npm run benchmark:renderer-messages
 ```
 
 The benchmark instruments the renderer-process bundle included in the local
-copy of `@lvce-editor/static-server`. It records only messages from the
-dedicated Renderer Worker in `globalThis.____receivedMessages`, then retrieves a
+copy of `@lvce-editor/static-server`. It records messages from the
+dedicated Renderer Worker and from directly connected view workers in
+`globalThis.____receivedMessages`, then retrieves a
 JSON-safe copy through Chromium's DevTools Protocol. Host objects such as
 `MessagePort` are omitted.
 
-Direct and batched `Viewlet.setDom`, `Viewlet.setDom2`, and
-`Viewlet.setPatches` calls are extracted. The reported size is the sum of the
+Direct and batched `Viewlet.setDom`, `Viewlet.setDom2`, `Viewlet.setPatches`,
+and `Viewlet.setTreePatches` calls are extracted. The reported size is the sum of the
 compact JSON representation of each normalized call encoded as UTF-8. This
 measures stable, comparable serialized payload bytes; it does not estimate
 V8's engine-specific retained heap size.
@@ -111,6 +112,11 @@ The report also summarizes every direct and batched renderer command, including
 empty patch sets, repeated stylesheet content, and the arrival spacing of
 `Viewlet.sendMultiple` render batches. Message timing files are aligned with
 the existing all-message files by their message index.
+
+Each workload in `benchmark-results.json` has a `messages.domRenders` list.
+For every kind of view it separates first renders from updates that sent the
+complete DOM again, and counts patches. Commands that view workers send
+directly to renderer-process with `Viewlet.queueCommands` are included.
 
 The report is written to
 `packages/benchmark/dist/renderer-message-benchmark`. Downloadable JSON files
