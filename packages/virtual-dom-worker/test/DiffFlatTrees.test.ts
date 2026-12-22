@@ -108,5 +108,5 @@ test('skips unchanged subtrees with fresh node objects and merges navigation int
     { type: 6, nodes: [{ type: VirtualDomElements.Text, text: 'new' }] },
   ]
 
-  expect(diffTree(oldNodes, newNodes)).toEqual(expected)
+  expect(diffTree(oldNodes, newNodes)).toStrictEqual(expected)
 })
