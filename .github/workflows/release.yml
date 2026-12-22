@@ -7,13 +7,14 @@ on:
       - 'v[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
-  id-token: write # Required for OIDC
-  contents: write
+  contents: read
 
 jobs:
   create-release:
     name: create-release
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     outputs:
       upload_url: ${{ steps.release.outputs.upload_url }}
       rg_version: ${{ env.RG_VERSION }}
@@ -37,6 +38,8 @@ jobs:
   build-release:
     name: build-release
     needs: ['create-release']
+    permissions:
+      contents: read
     strategy:
       fail-fast: true
       max-parallel: 1
@@ -65,14 +68,40 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run type-check
-      - run: npm publish --access public
+      - name: Upload package artifact
         if: matrix.os == 'ubuntu-24.04'
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: |
+            dist/virtual-dom
+            dist/virtual-dom-worker
+          include-hidden-files: true
+          if-no-files-found: error
+
+  publish-release:
+    name: publish-release
+    needs: ['create-release', 'build-release']
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      id-token: write # Required for OIDC
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download package artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --name dist --dir ./dist
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm publish --access public
         working-directory: ./dist/virtual-dom
       - run: npm publish --access public
-        if: matrix.os == 'ubuntu-24.04'
         working-directory: ./dist/virtual-dom-worker
       - name: Publish GitHub release
-        if: matrix.os == 'ubuntu-24.04'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
