@@ -104,7 +104,7 @@ test('renderInternal - preserves root and nested sibling order', () => {
     { type: VirtualDomElements.Text, childCount: 0, text: 'after' },
   ]
   renderInternal($Parent, elements, {})
-  expect(Array.from($Parent.childNodes, (node) => (node instanceof Element ? node.outerHTML : node.nodeValue))).toEqual([
+  expect(Array.from($Parent.childNodes, (node) => (node instanceof Element ? node.outerHTML : node.nodeValue))).toStrictEqual([
     'before',
     '<div>first<span>second</span></div>',
     'after',

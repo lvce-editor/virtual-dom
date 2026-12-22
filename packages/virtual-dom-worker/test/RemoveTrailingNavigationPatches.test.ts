@@ -6,7 +6,7 @@ import * as RemoveTrailingNavigationPatches from '../src/parts/VirtualDomDiffTre
 test('removeTrailingNavigationPatches - empty array', () => {
   const patches: Patch[] = []
   const result = RemoveTrailingNavigationPatches.removeTrailingNavigationPatches(patches)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('removeTrailingNavigationPatches - no navigation patches', () => {
@@ -22,7 +22,7 @@ test('removeTrailingNavigationPatches - no navigation patches', () => {
     },
   ]
   const result = RemoveTrailingNavigationPatches.removeTrailingNavigationPatches(patches)
-  expect(result).toEqual(patches)
+  expect(result).toStrictEqual(patches)
 })
 
 test('removeTrailingNavigationPatches - only navigation patches', () => {
@@ -40,7 +40,7 @@ test('removeTrailingNavigationPatches - only navigation patches', () => {
     },
   ]
   const result = RemoveTrailingNavigationPatches.removeTrailingNavigationPatches(patches)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('removeTrailingNavigationPatches - trailing navigation patches', () => {
@@ -62,7 +62,7 @@ test('removeTrailingNavigationPatches - trailing navigation patches', () => {
     },
   ]
   const result = RemoveTrailingNavigationPatches.removeTrailingNavigationPatches(patches)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       type: PatchType.SetText,
       value: 'hello',
@@ -94,7 +94,7 @@ test('removeTrailingNavigationPatches - navigation patches in middle', () => {
     },
   ]
   const result = RemoveTrailingNavigationPatches.removeTrailingNavigationPatches(patches)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -142,7 +142,7 @@ test('removeTrailingNavigationPatches - mixed patches with trailing navigation',
     },
   ]
   const result = RemoveTrailingNavigationPatches.removeTrailingNavigationPatches(patches)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -178,7 +178,7 @@ test('removeTrailingNavigationPatches - all navigation types', () => {
     },
   ]
   const result = RemoveTrailingNavigationPatches.removeTrailingNavigationPatches(patches)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       type: PatchType.Add,
       nodes: [],
