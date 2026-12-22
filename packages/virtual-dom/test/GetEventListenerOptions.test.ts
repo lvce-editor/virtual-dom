@@ -3,14 +3,14 @@ import { getEventListenerOptions } from '../src/parts/GetEventListenerOptions/Ge
 
 test('getEventListenerOptions - returns passive true for wheel event', () => {
   const value = {}
-  expect(getEventListenerOptions('wheel', value)).toEqual({
+  expect(getEventListenerOptions('wheel', value)).toStrictEqual({
     passive: true,
   })
 })
 
 test('getEventListenerOptions - preserves passive false for wheel event', () => {
   const value = { passive: false }
-  expect(getEventListenerOptions('wheel', value)).toEqual({
+  expect(getEventListenerOptions('wheel', value)).toStrictEqual({
     passive: false,
   })
 })

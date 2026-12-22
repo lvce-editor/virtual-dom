@@ -9,7 +9,7 @@ test('diffTree - text node changed', () => {
   const oldNodes = [text('hello')]
   const newNodes = [text('world')]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetText,
       value: 'world',
@@ -42,7 +42,7 @@ test('diffTree - inner text node changed', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       index: 0,
       type: PatchType.NavigateChild,
@@ -72,7 +72,7 @@ test('diffTree - skips unchanged nested siblings before a changed branch', () =>
     text('after'),
   ]
 
-  expect(diffTree(oldNodes, newNodes)).toEqual([
+  expect(diffTree(oldNodes, newNodes)).toStrictEqual([
     {
       navigations: [PatchType.NavigateChild, 1, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
@@ -100,7 +100,7 @@ test('diffTree - attribute changed 1', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -124,7 +124,7 @@ test('diffTree - attribute removed', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveAttribute,
       key: 'className',
@@ -148,7 +148,7 @@ test('diffTree - nested nodes', () => {
     text('world'),
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -178,7 +178,7 @@ test('diffTree - multiple attributes changed', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -206,7 +206,7 @@ test('diffTree - empty nodes', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([])
+  expect(patches).toStrictEqual([])
 })
 
 test('diffTree - node type changed from div to span', () => {
@@ -231,7 +231,7 @@ test('diffTree - node type changed from div to span', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -263,7 +263,7 @@ test('diffTree - add new attribute', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -289,7 +289,7 @@ test('diffTree - remove all attributes', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveAttribute,
       key: 'className',
@@ -323,14 +323,14 @@ test('diffTree - same attribute values should not generate patches', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([])
+  expect(patches).toStrictEqual([])
 })
 
 test('diffTree - same text content should not generate patches', () => {
   const oldNodes = [text('hello')]
   const newNodes = [text('hello')]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([])
+  expect(patches).toStrictEqual([])
 })
 
 test('diffTree - add data attributes', () => {
@@ -349,7 +349,7 @@ test('diffTree - add data attributes', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'data-testid',
@@ -381,7 +381,7 @@ test('diffTree - change element with ARIA attributes', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'aria-label',
@@ -413,7 +413,7 @@ test('diffTree - form elements', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'value',
@@ -447,7 +447,7 @@ test('diffTree - mixed attribute changes', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'id',
@@ -489,7 +489,7 @@ test('diffTree - button to input conversion', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -525,7 +525,7 @@ test('diffTree - multiple text nodes in sequence', () => {
     text('earth'),
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -569,7 +569,7 @@ test('diffTree - table structure', () => {
     text('new'),
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
@@ -613,7 +613,7 @@ test('diffTree - deep nested structure', () => {
     text('deeper'),
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
@@ -645,7 +645,7 @@ test('diffTree - node with multiple children', () => {
     text('tres'),
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -715,7 +715,7 @@ test('diffTree - add child nodes', () => {
     },
   ]
   const patches = diffTree(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.Add,
       nodes: [
@@ -780,7 +780,7 @@ test('diffTree - data3 editor row adds tokens before navigating to them', () => 
 
   const patches = diffTree(oldNodes, newNodes)
 
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       navigations: [PatchType.NavigateChild, 2, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
