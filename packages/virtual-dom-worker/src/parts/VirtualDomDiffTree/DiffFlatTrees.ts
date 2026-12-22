@@ -5,10 +5,24 @@ import * as PatchType from '../PatchType/PatchType.ts'
 import { appendNodePatches, hasNodeChanges } from './CompareNodes.ts'
 import { navigateToParent } from './DiffTrees.ts'
 
+// Invalid child counts (negative, fractional, NaN) are normalized the same way
+// arrayToTree treats them. The integer fast path keeps the hot loops on
+// small-integer arithmetic; Math.ceil would make V8 fall back to doubles.
+const getChildCount = (node: VirtualDomNode): number => {
+  const { childCount } = node
+  if (childCount === undefined) {
+    return 0
+  }
+  if ((childCount | 0) === childCount && childCount >= 0) {
+    return childCount
+  }
+  return Math.max(0, Math.ceil(childCount || 0))
+}
+
 const subtreeEnd = (nodes: readonly VirtualDomNode[], index: number): number => {
   let remaining = 1
   while (remaining > 0 && index < nodes.length) {
-    remaining += Math.max(0, Math.ceil(nodes[index].childCount || 0)) - 1
+    remaining += getChildCount(nodes[index]) - 1
     index++
   }
   return index
@@ -48,7 +62,7 @@ class FlatTreeDiff {
       if (!oldNode || oldNode !== this.newNodes[newIndex]) {
         return false
       }
-      remaining += Math.max(0, Math.ceil(oldNode.childCount || 0)) - 1
+      remaining += getChildCount(oldNode) - 1
       oldIndex++
       newIndex++
     }
