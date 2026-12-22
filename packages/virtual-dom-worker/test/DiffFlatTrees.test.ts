@@ -65,7 +65,7 @@ test('flat traversal preserves patch order across nested forests, replacements, 
           })
     const expected: Patch[] = []
     diffTrees(arrayToTree(oldNodes), arrayToTree(newNodes), expected, [])
-    expect(diffTree(oldNodes, newNodes)).toEqual(removeTrailingNavigationPatches(expected))
+    expect(diffTree(oldNodes, newNodes)).toStrictEqual(removeTrailingNavigationPatches(expected))
   }
 })
 
@@ -77,6 +77,6 @@ test('shared parent nodes do not hide changed descendants or shift sibling patch
   const newNodes = [root, row, unchanged, row, { type: VirtualDomElements.Text, text: 'new' }, row, unchanged]
   const expected: Patch[] = []
   diffTrees(arrayToTree(oldNodes), arrayToTree(newNodes), expected, [])
-  expect(diffTree(oldNodes, newNodes)).toEqual(removeTrailingNavigationPatches(expected))
-  expect(diffTree(oldNodes, [...oldNodes])).toEqual([])
+  expect(diffTree(oldNodes, newNodes)).toStrictEqual(removeTrailingNavigationPatches(expected))
+  expect(diffTree(oldNodes, [...oldNodes])).toStrictEqual([])
 })

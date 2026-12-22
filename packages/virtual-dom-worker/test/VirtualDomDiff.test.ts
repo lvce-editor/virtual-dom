@@ -18,7 +18,7 @@ test.each([
   },
   { before: 'hello', after: 'hello', expected: [] },
 ] as const)('diff - text node from "$before" to "$after"', ({ before, after, expected }) => {
-  expect(diff([text(before)], [text(after)])).toEqual(expected)
+  expect(diff([text(before)], [text(after)])).toStrictEqual(expected)
 })
 
 test('diff - attribute changed 1', () => {
@@ -37,7 +37,7 @@ test('diff - attribute changed 1', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -61,7 +61,7 @@ test('diff - attribute removed', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveAttribute,
       key: 'className',
@@ -85,7 +85,7 @@ test('diff - nested nodes', () => {
     text('world'),
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -115,7 +115,7 @@ test('diff - multiple attributes changed', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -143,7 +143,7 @@ test('diff - empty nodes', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([])
+  expect(patches).toStrictEqual([])
 })
 
 test('diff - node type changed from div to span', () => {
@@ -168,7 +168,7 @@ test('diff - node type changed from div to span', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveChild,
       index: 0,
@@ -200,7 +200,7 @@ test('diff - add new attribute', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -226,7 +226,7 @@ test('diff - remove all attributes', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveAttribute,
       key: 'className',
@@ -266,7 +266,7 @@ test('diff - change node type with attributes', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveChild,
       index: 0,
@@ -303,7 +303,7 @@ test('diff - text node to div node', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveChild,
       index: 0,
@@ -350,7 +350,7 @@ test('diff - two node type changes', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveChild,
       index: 0,
@@ -418,7 +418,7 @@ test('diff - two nested node type changes', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -493,7 +493,7 @@ test('diff - three node type changes', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveChild,
       index: 0,
@@ -554,7 +554,7 @@ test('diff - same attribute values should not generate patches', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([])
+  expect(patches).toStrictEqual([])
 })
 
 test('diff - mixed attribute changes', () => {
@@ -577,7 +577,7 @@ test('diff - mixed attribute changes', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'id',
@@ -619,7 +619,7 @@ test('diff - button to input conversion', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveChild,
       index: 0,
@@ -655,7 +655,7 @@ test('diff - multiple text nodes in sequence', () => {
     text('earth'),
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -699,7 +699,7 @@ test('diff - table structure', () => {
     text('new'),
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
@@ -743,7 +743,7 @@ test('diff - deep nested structure', () => {
     text('deeper'),
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
@@ -775,7 +775,7 @@ test('diff - node with multiple children', () => {
     text('tres'),
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -820,7 +820,7 @@ test('diff - add sibling while old sibling traversal is complete', () => {
     text('b'),
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       index: 0,
       type: PatchType.NavigateChild,
@@ -855,7 +855,7 @@ test('diff - add sibling after updating the existing text child', () => {
     text('c'),
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       index: 0,
       type: PatchType.NavigateChild,
@@ -896,7 +896,7 @@ test('diff - add data attributes', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'data-testid',
@@ -928,7 +928,7 @@ test('diff - change element with ARIA attributes', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'aria-label',
@@ -960,7 +960,7 @@ test('diff - form elements', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'value',
@@ -1012,7 +1012,7 @@ test('diff - child removed, sibling added', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -1074,7 +1074,7 @@ test('diff - child added, sibling removed', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -1102,7 +1102,7 @@ test('diff - text node changed 1', () => {
   const oldNodes = [text('hello')]
   const newNodes = [text('world')]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetText,
       value: 'world',
@@ -1126,7 +1126,7 @@ test('diff - attribute changed', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -1150,7 +1150,7 @@ test('diff - attribute removed 1', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveAttribute,
       key: 'className',
@@ -1173,7 +1173,7 @@ test('diff - nested nodes 1', () => {
     text('world'),
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -1203,7 +1203,7 @@ test('diff - multiple attributes changed 1', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.SetAttribute,
       key: 'className',
@@ -1239,7 +1239,7 @@ test('diff - first child and nested child removed', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveChild,
       index: 0,
@@ -1273,7 +1273,7 @@ test('diff - two children added', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.Add,
       nodes: [
@@ -1317,7 +1317,7 @@ test('diff - two children removed', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveChild,
       index: 0,
@@ -1355,7 +1355,7 @@ test('diff - three children removed', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveChild,
       index: 0,
@@ -1401,7 +1401,7 @@ test('diff - four children removed', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.RemoveChild,
       index: 0,
@@ -1455,7 +1455,7 @@ test('nested elements removed', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       index: 0,
       type: PatchType.NavigateChild,
@@ -1518,7 +1518,7 @@ test('nested elements removed 2', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
@@ -1918,7 +1918,7 @@ test('large diff', () => {
     },
   ]
   const patches = diff(oldNodes, newNodes)
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,

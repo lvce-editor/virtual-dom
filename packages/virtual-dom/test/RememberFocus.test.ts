@@ -229,6 +229,6 @@ test('rememberFocus - retains a focused input in a temporarily hidden referenced
   )
   expect(restored.querySelector('[name="editor"]')).toBe(input)
   expect(input.value).toBe('keep this selection')
-  expect([input.selectionStart, input.selectionEnd]).toEqual([2, 7])
+  expect([input.selectionStart, input.selectionEnd]).toStrictEqual([2, 7])
   restored.remove()
 })
