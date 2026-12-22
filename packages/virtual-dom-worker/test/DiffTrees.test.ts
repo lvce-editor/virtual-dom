@@ -9,7 +9,7 @@ import * as DiffTrees from '../src/parts/VirtualDomDiffTree/DiffTrees.ts'
 test('diffTrees - empty trees', () => {
   const patches: Patch[] = []
   DiffTrees.diffTrees([], [], patches, [])
-  expect(patches).toEqual([])
+  expect(patches).toStrictEqual([])
 })
 
 test('diffTrees - add new node', () => {
@@ -25,7 +25,7 @@ test('diffTrees - add new node', () => {
   ]
   const patches: Patch[] = []
   DiffTrees.diffTrees(oldTree, newTree, patches, [])
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.Add,
       nodes: [
@@ -100,7 +100,7 @@ test('diffTrees - multiple siblings', () => {
   ]
   const patches: Patch[] = []
   DiffTrees.diffTrees(oldTree, newTree, patches, [])
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       type: PatchType.NavigateChild,
       index: 0,
@@ -180,7 +180,7 @@ test('diffTrees - text node split differently', () => {
   ]
   const patches: Patch[] = []
   DiffTrees.diffTrees(oldTree, newTree, patches, [])
-  expect(patches).toEqual([
+  expect(patches).toStrictEqual([
     {
       navigations: [PatchType.NavigateChild, 0, PatchType.NavigateChild, 0],
       type: PatchType.MultiNavigation,
