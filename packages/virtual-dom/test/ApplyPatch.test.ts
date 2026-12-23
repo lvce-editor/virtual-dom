@@ -583,3 +583,32 @@ test('navigate sibling out of range', () => {
 })
 
 test.todo('large patch')
+
+test('applyPatch - replace swaps in the rendered subtree and continues from the new node', () => {
+  const $Root = document.createElement('div')
+  const $Old = document.createElement('span')
+  const $Sibling = document.createElement('p')
+  $Root.append($Old, $Sibling)
+  const patches: Patch[] = [
+    { type: PatchType.NavigateChild, index: 0 },
+    {
+      type: PatchType.Replace,
+      nodes: [
+        { type: VirtualDomElements.Div, className: 'New', childCount: 1 },
+        { type: VirtualDomElements.Text, text: 'replaced', childCount: 0 },
+      ],
+    },
+    { type: PatchType.NavigateSibling, index: 1 },
+    { type: PatchType.SetAttribute, key: 'title', value: 'sibling' },
+  ]
+
+  ApplyPatch.applyPatch($Root, patches)
+
+  expect($Root.childNodes).toHaveLength(2)
+  expect($Old.parentNode).toBeNull()
+  const $New = $Root.firstChild as HTMLElement
+  expect($New.className).toBe('New')
+  expect($New.textContent).toBe('replaced')
+  expect($Root.lastChild).toBe($Sibling)
+  expect($Sibling.title).toBe('sibling')
+})
