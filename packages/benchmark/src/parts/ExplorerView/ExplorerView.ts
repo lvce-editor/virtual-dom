@@ -7,8 +7,8 @@ const temporaryRoot = join(packageRoot, '.tmp')
 
 export const getExplorerViewTests = async (): Promise<BenchmarkTests> => {
   return getBenchmarkTests({
-    defaultCommit: '78ce679f96fd5b3f4b7840826f4ce77b1f60852d',
-    defaultRef: 'v7.27.1',
+    defaultCommit: '2000e5bb392d1c375ed35749cd159d0db633a6cf',
+    defaultRef: 'v7.66.0',
     downloadRoot: join(temporaryRoot, 'explorer-view'),
     id: 'explorer-view',
     label: 'Explorer',
