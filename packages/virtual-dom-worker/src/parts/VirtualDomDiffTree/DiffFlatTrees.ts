@@ -1,8 +1,9 @@
 import type { Patch } from '../Patch/Patch.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
+import * as AppendNavigationPatch from '../AppendNavigationPatch/AppendNavigationPatch.ts'
 import * as PatchType from '../PatchType/PatchType.ts'
 import { compareNodes } from './CompareNodes.ts'
-import { appendPatches, navigateToChild, navigateToParent } from './DiffTrees.ts'
+import { navigateToParent } from './DiffTrees.ts'
 
 const subtreeEnd = (nodes: readonly VirtualDomNode[], index: number): number => {
   let remaining = 1
@@ -24,6 +25,14 @@ const rootCount = (nodes: readonly VirtualDomNode[]): number => {
 class FlatTreeDiff {
   private oldIndex = 0
   private newIndex = 0
+  // Navigations into nodes whose subtree may still turn out unchanged, stored as
+  // flat [type, index] pairs. They are only written to the patch list once a
+  // mutation needs them, so unchanged subtrees allocate no patches at all.
+  private readonly pendingNavigations: number[] = []
+  private pendingCount = 0
+  // Incremented on each flush. If it is unchanged after diffing a subtree,
+  // nothing in that subtree was emitted.
+  private flushCount = 0
 
   constructor(
     private readonly oldNodes: readonly VirtualDomNode[],
@@ -54,6 +63,29 @@ class FlatTreeDiff {
     return this.newNodes.slice(start, this.newIndex)
   }
 
+  private flushPendingNavigations(patches: Patch[]): void {
+    const { pendingNavigations, pendingCount } = this
+    for (let i = 0; i < pendingCount; i += 2) {
+      AppendNavigationPatch.appendNavigationPatch(patches, pendingNavigations[i], pendingNavigations[i + 1])
+    }
+    this.pendingCount = 0
+    this.flushCount++
+  }
+
+  private queueNavigation(type: number, index: number): void {
+    this.pendingNavigations[this.pendingCount] = type
+    this.pendingNavigations[this.pendingCount + 1] = index
+    this.pendingCount += 2
+  }
+
+  private queueNavigationToChild(currentChildIndex: number, index: number): void {
+    if (currentChildIndex === -1) {
+      this.queueNavigation(PatchType.NavigateChild, index)
+    } else if (currentChildIndex !== index) {
+      this.queueNavigation(PatchType.NavigateSibling, index)
+    }
+  }
+
   private diffExistingChild(patches: Patch[], currentChildIndex: number, index: number): number {
     if (this.skipUnchangedSubtree()) {
       return currentChildIndex
@@ -62,27 +94,36 @@ class FlatTreeDiff {
     const newNode = this.newNodes[this.newIndex]
     const nodePatches = compareNodes(oldNode, newNode)
     if (nodePatches === null) {
-      const nextChildIndex = navigateToChild(patches, currentChildIndex, index)
+      this.queueNavigationToChild(currentChildIndex, index)
+      this.flushPendingNavigations(patches)
       this.oldIndex = subtreeEnd(this.oldNodes, this.oldIndex)
       patches.push({ type: PatchType.Replace, nodes: this.takeNewSubtree() })
-      return nextChildIndex
+      return index
     }
 
     this.oldIndex++
     this.newIndex++
-    const childPatches: Patch[] = []
     const oldChildCount = oldNode.childCount || 0
     const newChildCount = newNode.childCount || 0
-    if (oldChildCount > 0 || newChildCount > 0) {
-      this.diffChildren(oldChildCount, newChildCount, childPatches)
-    }
-    if (nodePatches.length === 0 && childPatches.length === 0) {
+    if (oldChildCount === 0 && newChildCount === 0 && nodePatches.length === 0) {
       return currentChildIndex
     }
-    const nextChildIndex = navigateToChild(patches, currentChildIndex, index)
-    patches.push(...nodePatches)
-    appendPatches(patches, childPatches)
-    return nextChildIndex
+    const pendingStart = this.pendingCount
+    const flushCountBefore = this.flushCount
+    this.queueNavigationToChild(currentChildIndex, index)
+    if (nodePatches.length > 0) {
+      this.flushPendingNavigations(patches)
+      patches.push(...nodePatches)
+    }
+    if (oldChildCount > 0 || newChildCount > 0) {
+      this.diffChildren(oldChildCount, newChildCount, patches)
+    }
+    if (this.flushCount === flushCountBefore) {
+      // Nothing changed in this subtree: drop the navigation queued for it.
+      this.pendingCount = pendingStart
+      return currentChildIndex
+    }
+    return index
   }
 
   private diffChildren(oldCount: number, newCount: number, patches: Patch[]): void {
@@ -96,6 +137,7 @@ class FlatTreeDiff {
       }
       if (!oldNode) {
         currentChildIndex = navigateToParent(patches, currentChildIndex)
+        this.flushPendingNavigations(patches)
         patches.push({ type: PatchType.Add, nodes: this.takeNewSubtree() })
       } else if (newNode) {
         currentChildIndex = this.diffExistingChild(patches, currentChildIndex, index)
@@ -105,6 +147,9 @@ class FlatTreeDiff {
       }
     }
     navigateToParent(patches, currentChildIndex)
+    if (removals.length > 0) {
+      this.flushPendingNavigations(patches)
+    }
     for (let index = removals.length - 1; index >= 0; index--) {
       patches.push({ type: PatchType.RemoveChild, index: removals[index] })
     }
