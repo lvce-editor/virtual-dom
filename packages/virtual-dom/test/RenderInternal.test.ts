@@ -2,7 +2,7 @@
 @jest-environment jsdom
 */
 import { expect, test } from '@jest/globals'
-import { renderInternal } from '../src/parts/RenderInternal/RenderInternal.ts'
+import { renderFirstRoot, renderInternal } from '../src/parts/RenderInternal/RenderInternal.ts'
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
 test('renderInternal - renders single element', () => {
@@ -127,4 +127,25 @@ test('renderInternal - renders a wide tree without spreading children as argumen
   expect($Root.childNodes).toHaveLength(count)
   expect($Root.firstChild?.textContent).toBe('0')
   expect($Root.lastChild?.textContent).toBe(String(count - 1))
+})
+
+test('renderFirstRoot - returns the detached first root with its children', () => {
+  const elements = [
+    { childCount: 2, className: 'root', type: VirtualDomElements.Div },
+    { childCount: 0, text: 'a', type: VirtualDomElements.Text },
+    { childCount: 0, className: 'child', type: VirtualDomElements.Span },
+    { childCount: 0, className: 'second-root', type: VirtualDomElements.Div },
+  ]
+
+  const $Root = renderFirstRoot(elements, {}) as HTMLElement
+
+  expect($Root.className).toBe('root')
+  expect($Root.parentNode).toBeNull()
+  expect($Root.childNodes).toHaveLength(2)
+  expect($Root.firstChild?.nodeValue).toBe('a')
+  expect(($Root.lastChild as HTMLElement).className).toBe('child')
+})
+
+test('renderFirstRoot - returns undefined for an empty list', () => {
+  expect(renderFirstRoot([], {})).toBeUndefined()
 })
