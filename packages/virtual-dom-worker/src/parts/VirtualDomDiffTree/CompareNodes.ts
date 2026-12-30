@@ -16,12 +16,12 @@ const isReferenceChanged = (oldNode: VirtualDomNode, newNode: VirtualDomNode): b
 
 const hasAttributeChanges = (oldNode: VirtualDomNode, newNode: VirtualDomNode): boolean => {
   for (const key in newNode) {
-    if (isAttribute(newNode, key) && oldNode[key] !== newNode[key]) {
+    if (oldNode[key] !== newNode[key] && isAttribute(newNode, key)) {
       return true
     }
   }
   for (const key in oldNode) {
-    if (isAttribute(oldNode, key) && !Object.hasOwn(newNode, key)) {
+    if (!Object.hasOwn(newNode, key) && isAttribute(oldNode, key)) {
       return true
     }
   }
