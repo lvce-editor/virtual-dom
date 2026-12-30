@@ -3,6 +3,9 @@ import { join } from 'node:path'
 import { getStaticCommitRoot } from '../StaticServerPaths/StaticServerPaths.ts'
 
 const resetReplacementRegex = /await invoke(?:\$\w+)?\('FileSystem\.mkdir', 'memfs:\/\/\/workspace'\);/
+// Newer test workers recreate the workspace themselves, but no longer reset the layout between tests.
+const viewLocationsResetRegex = /(^[ \t]*)await (invoke(?:\$\w+)?)\('Layout\.resetViewLocations'\);/m
+const layoutResetRegex = /await invoke(?:\$\w+)?\('Layout\.reset'\);/
 const resetRemovalOccurrenceRegex = /(^[ \t]*)await (invoke(?:\$\w+)?)\('FileSystem\.remove', 'memfs:\/\/\/workspace'\);/m
 const resetOccurrenceRegex = /(^[ \t]*)await (invoke(?:\$\w+)?)\('Layout\.reset'\);/m
 const workspaceSetPathReplacementRegex = /await invoke(?:\$\w+)?\('FileSystem\.mkdir', path\);/
@@ -11,6 +14,18 @@ const workspaceSetPathOccurrenceRegex = /(^[ \t]*const setPath = async path => \
 export const addExplorerResetHook = (content: string): string => {
   if (resetReplacementRegex.test(content)) {
     return content
+  }
+  const viewLocationsMatch = viewLocationsResetRegex.exec(content)
+  if (viewLocationsMatch) {
+    if (layoutResetRegex.test(content)) {
+      return content
+    }
+    const [line, indent, invoke] = viewLocationsMatch
+    const resetLayout = `${line}
+${indent}await ${invoke}('Layout.reset');
+${indent}await ${invoke}('Layout.hideSideBar');
+${indent}await ${invoke}('Layout.showSideBar');`
+    return content.replace(line, () => resetLayout)
   }
   const removalMatch = resetRemovalOccurrenceRegex.exec(content)
   const removalIndent = removalMatch?.[1]

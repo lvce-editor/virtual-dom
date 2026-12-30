@@ -40,6 +40,20 @@ void test('addExplorerResetHook upgrades an existing workspace reset', () => {
   assert.equal(addExplorerResetHook(result), result)
 })
 
+void test('addExplorerResetHook adds a layout reset when the test worker only resets view locations', () => {
+  const source = `const reset = async () => {
+    await remove$1('memfs:///workspace');
+    await mkdir('memfs:///workspace');
+    await invoke$4('Layout.resetViewLocations');
+}`
+  const result = addExplorerResetHook(source)
+
+  assert.match(result, /await invoke\$4\('Layout\.reset'\)/)
+  assert.match(result, /await invoke\$4\('Layout\.hideSideBar'\)/)
+  assert.match(result, /await invoke\$4\('Layout\.showSideBar'\)/)
+  assert.equal(addExplorerResetHook(result), result)
+})
+
 void test('addExplorerResetHook rejects an unknown test worker bundle', () => {
   assert.throws(() => addExplorerResetHook('const value = 1'), /Could not find the Explorer test reset hook/)
 })
