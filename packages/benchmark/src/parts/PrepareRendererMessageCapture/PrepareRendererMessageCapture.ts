@@ -25,8 +25,22 @@ const ____captureRendererWorkerMessage = event => {
 `
 const launchAnchor = '  const result = await launchRendererWorker();'
 const stateAssignmentRegex = / {2}state(?:\$\w+)?\.rpc = result\.value;/
+const portHandlerRegex = /const handleMessagePort(?:\$\w+)? = async \((\w+)(?:, \w+)*\) => \{\n/
+// Some view workers send their patches directly to renderer process
+const addMessagePortCapture = (content: string): string => {
+  if (!content.includes("'Viewlet.queueCommands'")) {
+    return content
+  }
+  const match = portHandlerRegex.exec(content)
+  if (!match) {
+    throw new Error('Could not find the message port handler')
+  }
+  const [header, port] = match
+  const instrumented = `${header}  ${port}.addEventListener('message', ____captureRendererWorkerMessage);\n`
+  return content.includes(instrumented) ? content : content.replace(header, () => instrumented)
+}
 
-export const addRendererMessageCapture = (content: string): string => {
+const addRendererWorkerCapture = (content: string): string => {
   if (content.includes('globalThis.____receivedMessageTimings')) {
     return content
   }
@@ -46,6 +60,10 @@ export const addRendererMessageCapture = (content: string): string => {
   const instrumentedAssignment = `  result.value.ipc.addEventListener('message', ____captureRendererWorkerMessage);
 ${assignment}`
   return `${captureSetup}${content.slice(0, assignmentIndex)}${instrumentedAssignment}${content.slice(assignmentIndex + assignment.length)}`
+}
+
+export const addRendererMessageCapture = (content: string): string => {
+  return addMessagePortCapture(addRendererWorkerCapture(content))
 }
 
 export const prepareRendererMessageCapture = async (): Promise<void> => {
