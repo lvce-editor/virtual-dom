@@ -108,4 +108,6 @@ test('render - applies props to a reference node', () => {
   expect(canvas.className).toBe('TreeCanvas')
   expect(canvas.dataset.preview).toBe('tree')
   expect(canvas.getAttribute('aria-label')).toBe('Live tree')
+  expect(canvas).not.toHaveProperty('uid')
+  expect(canvas.hasAttribute('uid')).toBe(false)
 })

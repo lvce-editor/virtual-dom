@@ -38,8 +38,7 @@ const renderReferenceNode = (element: VirtualDomNode, eventMap: EventMap, newEve
     return document.createTextNode('Reference node not found')
   }
   const $Node = instance.state.$Viewlet
-  const props = Object.fromEntries(Object.entries(element).filter(([key]) => key !== 'uid'))
-  VirtualDomElementProps.setProps($Node, props, eventMap, newEventMap)
+  VirtualDomElementProps.setProps($Node, element, eventMap, newEventMap, 'uid')
   return $Node
 }
 
