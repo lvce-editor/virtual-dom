@@ -38,7 +38,9 @@ export interface VirtualDomMessageSummary {
   readonly methods: readonly MethodSummary[]
 }
 
-const virtualDomMethods = new Set(['Viewlet.setDom', 'Viewlet.setDom2', 'Viewlet.setPatches'])
+const virtualDomMethods = new Set(['Viewlet.setDom', 'Viewlet.setDom2', 'Viewlet.setPatches', 'Viewlet.setTreePatches'])
+// View workers send this with the uid of the view as first argument
+const queueMethod = 'Viewlet.queueCommands'
 const batchedMethods = new Set(['Viewlet.executeCommands', 'Viewlet.sendMultiple'])
 const nestedVirtualDomMethods = new Set(['setDom', 'setDom2', 'setPatches'])
 
@@ -67,27 +69,22 @@ const getCallFromCommand = (command: readonly JsonValue[]): VirtualDomMessageCal
   return undefined
 }
 
-const getCallsFromMessage = (message: JsonValue): readonly VirtualDomMessageCall[] => {
+export const getRendererCommands = (message: JsonValue): readonly (readonly JsonValue[])[] => {
   if (!isRecord(message) || typeof message.method !== 'string') {
     return []
   }
   const { method } = message
   const params = isJsonArray(message.params) ? message.params : []
-  const directCall = getCallFromCommand([method, ...params])
-  if (directCall) {
-    return [directCall]
+  const isBatched = method === queueMethod || batchedMethods.has(method)
+  const commands = method === queueMethod ? params[1] : params[0]
+  if (isBatched && isJsonArray(commands)) {
+    return commands.filter(isJsonArray)
   }
-  if (!batchedMethods.has(method) || !isJsonArray(params[0])) {
-    return []
-  }
-  const commands = params[0]
-  return commands.flatMap((command) => {
-    if (!isJsonArray(command)) {
-      return []
-    }
-    const call = getCallFromCommand(command)
-    return call ? [call] : []
-  })
+  return [[method, ...params]]
+}
+
+const getCallsFromMessage = (message: JsonValue): readonly VirtualDomMessageCall[] => {
+  return getRendererCommands(message).flatMap((command) => getCallFromCommand(command) ?? [])
 }
 
 export const getVirtualDomMessageCalls = (messages: readonly JsonValue[]): readonly VirtualDomMessageCall[] => {
@@ -124,17 +121,6 @@ export const getVirtualDomMessageSummary = (calls: readonly VirtualDomMessageCal
   }
 }
 
-const getRendererCommandsFromMessage = (message: JsonValue): readonly (readonly JsonValue[])[] => {
-  if (!isRecord(message) || typeof message.method !== 'string') {
-    return []
-  }
-  const params = isJsonArray(message.params) ? message.params : []
-  if (batchedMethods.has(message.method) && isJsonArray(params[0])) {
-    return params[0].filter(isJsonArray)
-  }
-  return [[message.method, ...params]]
-}
-
 const getStyleSheetKey = (id: JsonValue | undefined): string => {
   return `${typeof id}:${JSON.stringify(id)}`
 }
@@ -168,7 +154,7 @@ const getRenderBatchSummary = (
 }
 
 export const getRendererCommandSummary = (messages: readonly JsonValue[], timings: readonly RendererMessageTiming[]): RendererCommandSummary => {
-  const commands = messages.flatMap(getRendererCommandsFromMessage)
+  const commands = messages.flatMap(getRendererCommands)
   const methods = new Map<string, { count: number; jsonBytes: number }>()
   const styleSheets = new Map<string, JsonValue | undefined>()
   let duplicateCss = 0
