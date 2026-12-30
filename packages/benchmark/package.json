@@ -16,6 +16,6 @@
   "devDependencies": {
     "@lvce-editor/server": "0.130.8",
     "@types/node": "^26.6.12",
-    "playwright": "1.66.0"
+    "playwright": "1.66.1"
   }
 }

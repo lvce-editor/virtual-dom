@@ -43,3 +43,18 @@ ${source}`
   assert.match(result, /globalThis\.____receivedMessageTimings/)
   assert.equal(result.match(/virtual-dom-message-benchmark-capture/g)?.length, 1)
 })
+
+void test('addRendererMessageCapture instruments message ports of view workers', () => {
+  const portSource = `${source}
+const handleMessagePort = async (port, rpcId) => {
+  const rpc = await create({ commandMap: { 'Viewlet.queueCommands': queueCommands }, messagePort: port });
+};`
+  const result = addRendererMessageCapture(portSource)
+
+  assert.match(result, /async \(port, rpcId\) => \{\n {2}port\.addEventListener\('message', ____captureRendererWorkerMessage\);/)
+  assert.equal(addRendererMessageCapture(result), result)
+})
+
+void test('addRendererMessageCapture rejects a bundle with an unknown message port handler', () => {
+  assert.throws(() => addRendererMessageCapture(`${source}\nconst map = { 'Viewlet.queueCommands': queueCommands }`), /message port handler/)
+})
