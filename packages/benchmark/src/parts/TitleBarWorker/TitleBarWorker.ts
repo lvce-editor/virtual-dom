@@ -7,8 +7,8 @@ const temporaryRoot = join(packageRoot, '.tmp')
 
 export const getTitleBarWorkerTests = async (): Promise<BenchmarkTests> => {
   return getBenchmarkTests({
-    defaultCommit: '89def3468b7140c32a6374a32132992b019da9a9',
-    defaultRef: 'v4.34.0',
+    defaultCommit: '82f44b398dd476ac00e0d4076cd4edc6906216ad',
+    defaultRef: 'v4.36.0',
     downloadRoot: join(temporaryRoot, 'title-bar-worker'),
     id: 'title-bar-worker',
     label: 'Title bar',

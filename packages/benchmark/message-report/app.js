@@ -69,6 +69,8 @@ const renderWorkloads = (report) => {
     $commandBytes.textContent = formatBytes(result.messages.rendererCommands.jsonBytes)
     const $noOps = document.createElement('td')
     $noOps.textContent = `${result.messages.rendererCommands.emptyPatches.toLocaleString()} / ${result.messages.rendererCommands.duplicateCss.toLocaleString()}`
+    const $queueCommands = document.createElement('td')
+    $queueCommands.textContent = `${result.messages.rendererCommands.queueCommands.count.toLocaleString()} / ${result.messages.rendererCommands.queueCommands.noChange.toLocaleString()}`
     const $frameSpacing = document.createElement('td')
     $frameSpacing.textContent = result.messages.rendererCommands.renderBatches.under16Ms.toLocaleString()
     const $data = document.createElement('td')
@@ -79,7 +81,7 @@ const renderWorkloads = (report) => {
       document.createTextNode(' · '),
       createLink(result.messages.timingsPath, 'timings'),
     )
-    $row.append($name, $calls, $bytes, $received, $commandBytes, $noOps, $frameSpacing, $data)
+    $row.append($name, $calls, $bytes, $received, $commandBytes, $noOps, $queueCommands, $frameSpacing, $data)
     fragment.append($row)
   }
   $workloads.replaceChildren(fragment)

@@ -25,6 +25,13 @@ export interface RendererCommandSummary {
   readonly emptyPatches: number
   readonly jsonBytes: number
   readonly methods: readonly MethodSummary[]
+  // Viewlet.queueCommands messages sent by view workers. A message is no-change when every
+  // command in it is an empty setPatches or a stylesheet identical to the previous one for its id.
+  // A message without commands is no-change.
+  readonly queueCommands: {
+    readonly count: number
+    readonly noChange: number
+  }
   readonly renderBatches: {
     readonly count: number
     readonly minIntervalMs: number | null
@@ -153,40 +160,73 @@ const getRenderBatchSummary = (
   }
 }
 
+interface CommandOutcome {
+  readonly bytes: number
+  readonly changed: boolean
+  readonly duplicateCss: boolean
+  readonly emptyPatch: boolean
+}
+
+const isStyleSheetCommand = (method: string, command: readonly JsonValue[]): boolean => {
+  return typeof command[2] === 'string' && (method === 'Viewlet.setCss' || method === 'Css.addCssStyleSheet')
+}
+
+// Unknown commands count as changes. styleSheets carries the last content per stylesheet id across messages.
+const summarizeCommand = (
+  command: readonly JsonValue[],
+  methods: Map<string, { count: number; jsonBytes: number }>,
+  styleSheets: Map<string, JsonValue | undefined>,
+): CommandOutcome => {
+  const [method] = command
+  if (typeof method !== 'string') {
+    return { bytes: 0, changed: true, duplicateCss: false, emptyPatch: false }
+  }
+  const bytes = getJsonBytes(command)
+  const current = methods.get(method) ?? { count: 0, jsonBytes: 0 }
+  methods.set(method, {
+    count: current.count + 1,
+    jsonBytes: current.jsonBytes + bytes,
+  })
+  if (method === 'Viewlet.setPatches' && isJsonArray(command[2]) && command[2].length === 0) {
+    return { bytes, changed: false, duplicateCss: false, emptyPatch: true }
+  }
+  if (!isStyleSheetCommand(method, command)) {
+    return { bytes, changed: true, duplicateCss: false, emptyPatch: false }
+  }
+  const key = getStyleSheetKey(command[1])
+  const unchanged = styleSheets.get(key) === command[2]
+  styleSheets.set(key, command[2])
+  return { bytes, changed: !unchanged, duplicateCss: unchanged, emptyPatch: false }
+}
+
 export const getRendererCommandSummary = (messages: readonly JsonValue[], timings: readonly RendererMessageTiming[]): RendererCommandSummary => {
-  const commands = messages.flatMap(getRendererCommands)
   const methods = new Map<string, { count: number; jsonBytes: number }>()
   const styleSheets = new Map<string, JsonValue | undefined>()
+  let count = 0
   let duplicateCss = 0
   let emptyPatches = 0
   let jsonBytes = 0
-  for (const command of commands) {
-    const [method] = command
-    if (typeof method !== 'string') {
+  let queueCount = 0
+  let queueNoChange = 0
+  for (const message of messages) {
+    const commands = getRendererCommands(message)
+    count += commands.length
+    const outcomes = commands.map((command) => summarizeCommand(command, methods, styleSheets))
+    for (const outcome of outcomes) {
+      jsonBytes += outcome.bytes
+      duplicateCss += outcome.duplicateCss ? 1 : 0
+      emptyPatches += outcome.emptyPatch ? 1 : 0
+    }
+    if (!isRecord(message) || message.method !== queueMethod) {
       continue
     }
-    const commandBytes = getJsonBytes(command)
-    jsonBytes += commandBytes
-    const current = methods.get(method) ?? { count: 0, jsonBytes: 0 }
-    methods.set(method, {
-      count: current.count + 1,
-      jsonBytes: current.jsonBytes + commandBytes,
-    })
-    if (method === 'Viewlet.setPatches' && isJsonArray(command[2]) && command[2].length === 0) {
-      emptyPatches++
+    queueCount++
+    if (outcomes.every((outcome) => !outcome.changed)) {
+      queueNoChange++
     }
-    const isStyleSheet = typeof command[2] === 'string' && (method === 'Viewlet.setCss' || method === 'Css.addCssStyleSheet')
-    if (!isStyleSheet) {
-      continue
-    }
-    const key = getStyleSheetKey(command[1])
-    if (styleSheets.get(key) === command[2]) {
-      duplicateCss++
-    }
-    styleSheets.set(key, command[2])
   }
   return {
-    count: commands.length,
+    count,
     duplicateCss,
     emptyPatches,
     jsonBytes,
@@ -194,15 +234,35 @@ export const getRendererCommandSummary = (messages: readonly JsonValue[], timing
       method,
       ...summary,
     })).toSorted((left, right) => left.method.localeCompare(right.method)),
+    queueCommands: {
+      count: queueCount,
+      noChange: queueNoChange,
+    },
     renderBatches: getRenderBatchSummary(messages, timings),
   }
 }
 
-const serializeReceivedMessagesExpression = `(() => {
+// Binary data is recorded as { type, byteLength, length, values }. For typed arrays, length is the
+// element count and values holds the elements (BigInt elements as strings, non-finite numbers as null).
+// For ArrayBuffer and DataView, length equals byteLength and values holds the bytes.
+export const serializeReceivedMessagesExpression = `(() => {
   const messages = globalThis.____receivedMessages;
   if (!Array.isArray(messages)) {
     throw new Error('Renderer message capture was not installed');
   }
+  const normalizeBinary = (value, type) => {
+    if (type === 'ArrayBuffer' || type === 'DataView') {
+      const bytes = type === 'ArrayBuffer' ? new Uint8Array(value) : new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+      return { type, byteLength: bytes.byteLength, length: bytes.byteLength, values: Array.from(bytes) };
+    }
+    const values = Array.from(value, item => {
+      if (typeof item === 'bigint') {
+        return String(item);
+      }
+      return Number.isFinite(item) ? item : null;
+    });
+    return { type, byteLength: value.byteLength, length: value.length, values };
+  };
   const normalize = (value, seen) => {
     if (value === null || typeof value === 'string' || typeof value === 'boolean') {
       return value;
@@ -220,6 +280,10 @@ const serializeReceivedMessagesExpression = `(() => {
       return undefined;
     }
     seen.add(value);
+    const type = Object.prototype.toString.call(value).slice(8, -1);
+    if (ArrayBuffer.isView(value) || type === 'ArrayBuffer') {
+      return normalizeBinary(value, type);
+    }
     if (Array.isArray(value)) {
       const result = [];
       for (const item of value) {

@@ -7,8 +7,8 @@ const temporaryRoot = join(packageRoot, '.tmp')
 
 export const getAboutViewTests = async (): Promise<BenchmarkTests> => {
   return getBenchmarkTests({
-    defaultCommit: 'ae7f276b20b83c5208fd20817da40120834f87b0',
-    defaultRef: 'v7.42.0',
+    defaultCommit: 'f5f32c73e370735b085b0c9ff3d0c65f97955fd1',
+    defaultRef: 'v7.43.2',
     downloadRoot: join(temporaryRoot, 'about-view'),
     id: 'about-view',
     label: 'About',

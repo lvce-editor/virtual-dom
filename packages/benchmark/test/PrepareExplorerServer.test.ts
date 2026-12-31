@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addExplorerResetHook, addWorkspaceSetPathHook } from '../src/parts/PrepareExplorerServer/PrepareExplorerServer.ts'
+import {
+  addAccessibilityPreferenceResetHook,
+  addExplorerResetHook,
+  addWorkspaceSetPathHook,
+} from '../src/parts/PrepareExplorerServer/PrepareExplorerServer.ts'
 
 void test('addExplorerResetHook instruments the test worker reset', () => {
   const source = `const reset = async () => {
@@ -71,4 +75,22 @@ void test('addWorkspaceSetPathHook creates the workspace folder', () => {
 
 void test('addWorkspaceSetPathHook rejects an unknown test worker bundle', () => {
   assert.throws(() => addWorkspaceSetPathHook('const value = 1'), /Could not find the workspace setPath helper/)
+})
+
+void test('addAccessibilityPreferenceResetHook restores accessibility before the layout reset', () => {
+  const source = `const reset = async () => {
+    await invoke$4('Layout.resetViewLocations');
+    await invoke$4('Layout.reset');
+}`
+  const result = addAccessibilityPreferenceResetHook(source)
+
+  assert.match(
+    result,
+    /await invoke\$4\('Preferences\.update', \{ 'accessibility\.enabled': true \}\);\n {4}await invoke\$4\('Layout\.resetViewLocations'\);/,
+  )
+  assert.equal(addAccessibilityPreferenceResetHook(result), result)
+})
+
+void test('addAccessibilityPreferenceResetHook rejects a test worker without a layout reset', () => {
+  assert.throws(() => addAccessibilityPreferenceResetHook('const value = 1'), /Could not find the Explorer test preference reset hook/)
 })
