@@ -26,8 +26,8 @@ The Explorer benchmark downloads the explorer-view e2e tests, starts
 `@lvce-editor/server`, loads `/tests/_all.html` once using Explorer's
 `--reuse-page` mode, applies Explorer's per-test workspace and sidebar reset,
 and records browser-wide V8 CPU samples for the page and its workers. The
-workload is pinned to the explorer-view `v7.66.0` release and verified against
-commit `2000e5bb392d1c375ed35749cd159d0db633a6cf`:
+workload is pinned to the explorer-view `v7.70.1` release and verified against
+commit `2dc6be798639d0f7c0cc25b9af7dc631239cea11`:
 
 ```sh
 npm run benchmark:detailed
@@ -45,8 +45,8 @@ when that caller is present on the stack.
 
 The activity bar benchmark uses the same profiling process with the
 activity-bar-worker e2e suite. The workload is pinned to
-activity-bar-worker `v7.32.0` at commit
-`d63627f213555636ae1be7db720a16ecadee1a47`:
+activity-bar-worker `v7.34.0` at commit
+`ff3741b82cd9d9a18f054fac401966194f42be5e`:
 
 ```sh
 npm run benchmark:activity-bar
@@ -60,8 +60,8 @@ profile and reported as allowed failures. Any other test failure still fails the
 benchmark job.
 
 The About benchmark profiles the about-view e2e suite. The workload is pinned
-to about-view `v7.42.0` at commit
-`ae7f276b20b83c5208fd20817da40120834f87b0`:
+to about-view `v7.43.2` at commit
+`f5f32c73e370735b085b0c9ff3d0c65f97955fd1`:
 
 ```sh
 npm run benchmark:about-view
@@ -71,8 +71,8 @@ Its report is written to `packages/benchmark/dist/about-view-benchmark` and is
 published as a separate GitHub Pages route.
 
 The Title Bar benchmark profiles the title-bar-worker e2e suite. The workload
-is pinned to title-bar-worker `v4.34.0` at commit
-`89def3468b7140c32a6374a32132992b019da9a9`:
+is pinned to title-bar-worker `v4.36.0` at commit
+`82f44b398dd476ac00e0d4076cd4edc6906216ad`:
 
 ```sh
 npm run benchmark:title-bar
@@ -113,6 +113,19 @@ empty patch sets, repeated stylesheet content, and the arrival spacing of
 `Viewlet.sendMultiple` render batches. Message timing files are aligned with
 the existing all-message files by their message index.
 
+Typed arrays, `ArrayBuffer`s and `DataView`s in captured messages are recorded
+as `{ type, byteLength, length, values }`. Typed array elements are listed as
+values (`BigInt` as strings, non-finite numbers as `null`). Buffers and
+`DataView`s list their bytes. The reported size therefore reflects the content
+of these messages.
+
+Each `Viewlet.queueCommands` message is counted as a queued message. A message
+is no-change when every command in it is an empty `Viewlet.setPatches` or a
+stylesheet identical to the previous content for its id. Stylesheet state is
+tracked across direct, batched and queued messages in arrival order. A message
+without commands is no-change, and any other command counts as a change. The
+report shows the total and no-change counts for each workload.
+
 Each workload in `benchmark-results.json` has a `messages.domRenders` list.
 For every kind of view it separates first renders from updates that sent the
 complete DOM again, and counts patches. Commands that view workers send
@@ -122,6 +135,10 @@ The report is written to
 `packages/benchmark/dist/renderer-message-benchmark`. Downloadable JSON files
 contain all JSON-safe renderer messages and the filtered virtual DOM calls for
 each workload.
+
+The explorer workload restores `accessibility.enabled` to its default before
+each test. Settings persist on the reused page, and explorer-view's
+accessibility-disabled test would otherwise break later aria tests.
 
 For local development, `EXPLORER_VIEW_PATH`, `ACTIVITY_BAR_WORKER_PATH`,
 `ABOUT_VIEW_PATH`, and `TITLE_BAR_WORKER_PATH` can point at existing checkouts.

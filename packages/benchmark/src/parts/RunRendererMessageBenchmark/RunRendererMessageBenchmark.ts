@@ -241,7 +241,7 @@ const run = async (): Promise<void> => {
       unit: 'bytes',
     },
     repository: 'lvce-editor/virtual-dom',
-    schemaVersion: 2,
+    schemaVersion: 3,
     title: 'LVCE Virtual DOM renderer message benchmark',
     total,
     workloads: results,

@@ -49,6 +49,24 @@ ${indent}await ${invoke}('Layout.showSideBar');`
   return content.replace(match[0], () => resetReplacement)
 }
 
+// Settings persist on a reused page. explorer-view's accessibility-disabled test turns accessibility off,
+// and the later aria tests then fail. Restoring the default (enabled) before each test keeps the suite independent.
+const preferenceResetMarkerRegex = /'Preferences\.update', \{ 'accessibility\.enabled': true \}/
+const layoutResetLineRegex = /^([ \t]*)await (invoke(?:\$\w+)?)\('Layout\.reset(?:ViewLocations)?'\);/m
+export const addAccessibilityPreferenceResetHook = (content: string): string => {
+  if (preferenceResetMarkerRegex.test(content)) {
+    return content
+  }
+  const match = layoutResetLineRegex.exec(content)
+  if (!match) {
+    throw new Error('Could not find the Explorer test preference reset hook')
+  }
+  const [line, indent, invoke] = match
+  const resetPreference = `${indent}await ${invoke}('Preferences.update', { 'accessibility.enabled': true });
+${line}`
+  return content.replace(line, () => resetPreference)
+}
+
 export const addWorkspaceSetPathHook = (content: string): string => {
   if (workspaceSetPathReplacementRegex.test(content)) {
     return content
@@ -74,7 +92,8 @@ export const prepareExplorerServer = async (): Promise<void> => {
   const testWorkerPath = await getTestWorkerPath()
   const content = await readFile(testWorkerPath, 'utf8')
   const withExplorerReset = addExplorerResetHook(content)
-  const instrumented = addWorkspaceSetPathHook(withExplorerReset)
+  const withPreferenceReset = addAccessibilityPreferenceResetHook(withExplorerReset)
+  const instrumented = addWorkspaceSetPathHook(withPreferenceReset)
   if (instrumented !== content) {
     await writeFile(testWorkerPath, instrumented)
   }
