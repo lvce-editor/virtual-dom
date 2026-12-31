@@ -88,25 +88,16 @@ npm run benchmark:title-bar
 Its report is written to `packages/benchmark/dist/title-bar-benchmark` and is
 published as a separate GitHub Pages route.
 
-The Status bar and Text search benchmarks follow the same pattern. Each profiles
-its view's e2e suite and is published as a separate GitHub Pages route:
+The Text search benchmark follows the same pattern. It profiles its view's e2e
+suite and is published as a separate GitHub Pages route:
 
 ```sh
-npm run benchmark:status-bar
 npm run benchmark:text-search-view
 ```
 
-| Workload          | Pinned release | Commit                                     | Report                                               |
-| ----------------- | -------------- | ------------------------------------------ | ---------------------------------------------------- |
-| status-bar-worker | `v3.43.0`      | `fedfe7cbfb9f924beb97c34632ec1eb517c12a9e` | `packages/benchmark/dist/status-bar-benchmark`       |
-| text-search-view  | `v1.35.3`      | `ebcf8281b938cb976e6bc0a4e6f3bfdb384b31b7` | `packages/benchmark/dist/text-search-view-benchmark` |
-
-The status bar release is older than `v3.44.0` because the static-server
-bundled by `@lvce-editor/server` 0.131.11 predates the language display-name
-change, so the later suite's `EditorLanguage` tests fail. The suite's
-`item-right-*` tests run on a reused page where earlier tests leave right-side
-items behind, and the suite has no command to remove them. They are listed as
-allowed failures in `AllowedFailures.ts`.
+| Workload         | Pinned release | Commit                                     | Report                                               |
+| ---------------- | -------------- | ------------------------------------------ | ---------------------------------------------------- |
+| text-search-view | `v1.35.3`      | `ebcf8281b938cb976e6bc0a4e6f3bfdb384b31b7` | `packages/benchmark/dist/text-search-view-benchmark` |
 
 By default each real-world workload runs in five fresh browser profiles. Each
 report shows the run with the median normalized virtual DOM CPU share and
@@ -115,7 +106,7 @@ includes the distribution across all runs.
 ## Renderer message benchmark
 
 The renderer message benchmark runs the pinned Activity Bar, Explorer, About,
-Title Bar, Status bar and Text search suites once each and measures the virtual
+Title Bar and Text search suites once each and measures the virtual
 DOM data received by renderer-process:
 
 ```sh
@@ -168,11 +159,11 @@ each test. Settings persist on the reused page, and explorer-view's
 accessibility-disabled test would otherwise break later aria tests.
 
 For local development, `EXPLORER_VIEW_PATH`, `ACTIVITY_BAR_WORKER_PATH`,
-`ABOUT_VIEW_PATH`, `TITLE_BAR_WORKER_PATH`, `STATUS_BAR_WORKER_PATH`, and
-`TEXT_SEARCH_VIEW_PATH` can point at existing checkouts.
+`ABOUT_VIEW_PATH`, `TITLE_BAR_WORKER_PATH`, and `TEXT_SEARCH_VIEW_PATH` can point
+at existing checkouts.
 `EXPLORER_VIEW_REF`, `ACTIVITY_BAR_WORKER_REF`, `ABOUT_VIEW_REF`, and
-`TITLE_BAR_WORKER_REF`, `STATUS_BAR_WORKER_REF`, and `TEXT_SEARCH_VIEW_REF` can
-select different git refs, and
+`TITLE_BAR_WORKER_REF`, and `TEXT_SEARCH_VIEW_REF` can select different git refs,
+and
 `DETAILED_BENCHMARK_FILTER` can select a smaller test subset.
 `DETAILED_BENCHMARK_TIMEOUT_MS` controls the full-suite timeout,
 `DETAILED_BENCHMARK_SAMPLING_INTERVAL_US` controls the V8 sampling interval,

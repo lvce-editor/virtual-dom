@@ -10,7 +10,6 @@
     "benchmark": "npm run build && npm run benchmark --workspace=packages/benchmark",
     "benchmark:about-view": "npm run benchmark:about-view --workspace=packages/benchmark",
     "benchmark:activity-bar": "npm run benchmark:activity-bar --workspace=packages/benchmark",
-    "benchmark:status-bar": "npm run benchmark:status-bar --workspace=packages/benchmark",
     "benchmark:detailed": "npm run benchmark:detailed --workspace=packages/benchmark",
     "benchmark:renderer-messages": "npm run build && npm run benchmark:renderer-messages --workspace=packages/benchmark",
     "benchmark:title-bar": "npm run benchmark:title-bar --workspace=packages/benchmark",

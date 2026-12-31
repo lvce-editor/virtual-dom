@@ -34,24 +34,4 @@ export const explorerAllowedFailures = [
 // The chat view is not available, and the close folder test depends on state from earlier tests.
 export const titleBarAllowedFailures = ['title-bar-menu-view-chat.js', 'title-bar-update-title-on-close-workspace.js']
 
-// The status bar's right-side items are created by earlier tests on the reused page, and the suite has no command that
-// removes them. Each test below assumes that no right-side item exists yet, so it fails only after an earlier item-right test.
-export const statusBarAllowedFailures = [
-  'status-bar.item-right-create-container.js',
-  'status-bar.item-right-create-keeps-root.js',
-  'status-bar.item-right-create-multiple.js',
-  'status-bar.item-right-create-order.js',
-  'status-bar.item-right-create-all-tabindex-minus-one.js',
-  'status-bar.item-right-create-two-icons.js',
-  'status-bar.item-right-create-two-text-elements.js',
-  'status-bar.item-right-create-text.js',
-  'status-bar.item-right-create-tooltip.js',
-  'status-bar.item-right-create-unicode-text.js',
-  'status-bar.item-right-update-aria-label.js',
-  'status-bar.item-right-update-icon.js',
-  'status-bar.item-right-update-icon-to-text.js',
-  'status-bar.item-right-update-leaves-sibling.js',
-  'status-bar.item-right-update-no-duplicates.js',
-  'status-bar.item-right-update-preserves-order.js',
-]
 export const textSearchViewAllowedFailures: readonly string[] = []
