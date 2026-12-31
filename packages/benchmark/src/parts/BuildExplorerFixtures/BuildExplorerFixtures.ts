@@ -36,7 +36,11 @@ const ensureFixtureDependencies = async (): Promise<void> => {
     return
   }
   try {
-    await execFileAsync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: fixtureDependenciesRoot })
+    // npm is npm.cmd on Windows, which execFile cannot start without a shell.
+    await execFileAsync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], {
+      cwd: fixtureDependenciesRoot,
+      shell: process.platform === 'win32',
+    })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     throw new Error(`Could not install the explorer-view fixture dependencies in ${fixtureDependenciesRoot}: ${message}`)
