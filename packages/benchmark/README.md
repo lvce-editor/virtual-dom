@@ -33,6 +33,13 @@ commit `2dc6be798639d0f7c0cc25b9af7dc631239cea11`:
 npm run benchmark:detailed
 ```
 
+Before the tests run, the benchmark builds explorer-view's git-ignored
+`sample.directory-cache` extension fixture with esbuild. The fixture bundles
+`@lvce-editor/api` from `fixture-dependencies/`, which pins the same API and
+`@lvce-editor/rpc` versions as explorer-view `v7.70.1`. npm installs that
+directory on first use, so the benchmark's own dependency tree does not change
+the fixture runtime.
+
 The report is written to `packages/benchmark/dist/detailed-benchmark`. It
 includes downloadable Chrome CPU profiles for each execution context, the
 slowest e2e tests, and virtual-DOM-related CPU hotspots with unrelated

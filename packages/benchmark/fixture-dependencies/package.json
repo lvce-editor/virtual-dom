@@ -1,0 +1,14 @@
+{
+  "name": "@lvce-editor/virtual-dom-benchmark-fixture-dependencies",
+  "version": "0.0.0-dev",
+  "private": true,
+  "type": "module",
+  "description": "Pins the @lvce-editor/api dependency tree that explorer-view v7.70.1 resolves, so downloaded e2e fixtures bundle the same runtime as explorer-view CI.",
+  "dependencies": {
+    "@lvce-editor/api": "9.57.0",
+    "@lvce-editor/command": "2.0.0",
+    "@lvce-editor/rpc": "6.25.0",
+    "@lvce-editor/rpc-registry": "9.72.0",
+    "@lvce-editor/virtual-dom-worker": "11.25.3"
+  }
+}

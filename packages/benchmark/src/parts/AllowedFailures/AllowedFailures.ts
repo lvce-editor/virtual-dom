@@ -29,7 +29,6 @@ export const explorerAllowedFailures = [
   'viewlet.explorer-ignored-file-decoration-invalid-null.js',
   'viewlet.explorer-ignored-file-decoration-invalid-object.js',
   'viewlet.explorer-source-control-decoration.js',
-  'viewlet.explorer.open-directory-cache.js',
 ]
 
 // The chat view is not available, and the close folder test depends on state from earlier tests.
