@@ -88,6 +88,17 @@ npm run benchmark:title-bar
 Its report is written to `packages/benchmark/dist/title-bar-benchmark` and is
 published as a separate GitHub Pages route.
 
+The Text search benchmark follows the same pattern. It profiles its view's e2e
+suite and is published as a separate GitHub Pages route:
+
+```sh
+npm run benchmark:text-search-view
+```
+
+| Workload         | Pinned release | Commit                                     | Report                                               |
+| ---------------- | -------------- | ------------------------------------------ | ---------------------------------------------------- |
+| text-search-view | `v1.35.3`      | `ebcf8281b938cb976e6bc0a4e6f3bfdb384b31b7` | `packages/benchmark/dist/text-search-view-benchmark` |
+
 By default each real-world workload runs in five fresh browser profiles. Each
 report shows the run with the median normalized virtual DOM CPU share and
 includes the distribution across all runs.
@@ -95,8 +106,8 @@ includes the distribution across all runs.
 ## Renderer message benchmark
 
 The renderer message benchmark runs the pinned Activity Bar, Explorer, About,
-and Title Bar suites once each and measures the virtual DOM data received by
-renderer-process:
+Title Bar and Text search suites once each and measures the virtual
+DOM data received by renderer-process:
 
 ```sh
 npm run benchmark:renderer-messages
@@ -148,9 +159,11 @@ each test. Settings persist on the reused page, and explorer-view's
 accessibility-disabled test would otherwise break later aria tests.
 
 For local development, `EXPLORER_VIEW_PATH`, `ACTIVITY_BAR_WORKER_PATH`,
-`ABOUT_VIEW_PATH`, and `TITLE_BAR_WORKER_PATH` can point at existing checkouts.
+`ABOUT_VIEW_PATH`, `TITLE_BAR_WORKER_PATH`, and `TEXT_SEARCH_VIEW_PATH` can point
+at existing checkouts.
 `EXPLORER_VIEW_REF`, `ACTIVITY_BAR_WORKER_REF`, `ABOUT_VIEW_REF`, and
-`TITLE_BAR_WORKER_REF` can select different git refs, and
+`TITLE_BAR_WORKER_REF`, and `TEXT_SEARCH_VIEW_REF` can select different git refs,
+and
 `DETAILED_BENCHMARK_FILTER` can select a smaller test subset.
 `DETAILED_BENCHMARK_TIMEOUT_MS` controls the full-suite timeout,
 `DETAILED_BENCHMARK_SAMPLING_INTERVAL_US` controls the V8 sampling interval,

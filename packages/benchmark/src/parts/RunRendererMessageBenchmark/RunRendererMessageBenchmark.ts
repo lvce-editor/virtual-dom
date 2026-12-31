@@ -11,6 +11,7 @@ import {
   aboutAllowedFailures,
   activityBarAllowedFailures,
   explorerAllowedFailures,
+  textSearchViewAllowedFailures,
   titleBarAllowedFailures,
 } from '../AllowedFailures/AllowedFailures.ts'
 import { getDomRenderSummary } from '../DomRenderSummary/DomRenderSummary.ts'
@@ -27,6 +28,7 @@ import {
 } from '../RendererMessages/RendererMessages.ts'
 import { startDetailedBenchmarkServer } from '../ServerProcess/ServerProcess.ts'
 import { getSummary, type RunSummary, waitForTestResults } from '../TestResults/TestResults.ts'
+import { getTextSearchViewTests } from '../TextSearchView/TextSearchView.ts'
 import { getTitleBarWorkerTests } from '../TitleBarWorker/TitleBarWorker.ts'
 
 const execFileAsync = promisify(execFile)
@@ -75,6 +77,10 @@ const workloads: readonly WorkloadOptions[] = [
   {
     allowedFailures: titleBarAllowedFailures,
     getTests: getTitleBarWorkerTests,
+  },
+  {
+    allowedFailures: textSearchViewAllowedFailures,
+    getTests: getTextSearchViewTests,
   },
 ]
 

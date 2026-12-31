@@ -33,3 +33,5 @@ export const explorerAllowedFailures = [
 
 // The chat view is not available, and the close folder test depends on state from earlier tests.
 export const titleBarAllowedFailures = ['title-bar-menu-view-chat.js', 'title-bar-update-title-on-close-workspace.js']
+
+export const textSearchViewAllowedFailures: readonly string[] = []

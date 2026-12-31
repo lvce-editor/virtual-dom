@@ -11,6 +11,7 @@
     "benchmark:detailed": "node --experimental-strip-types src/parts/RunExplorer/RunExplorer.ts",
     "benchmark:renderer-messages": "node --experimental-strip-types src/parts/RunRendererMessageBenchmark/RunRendererMessageBenchmark.ts",
     "benchmark:title-bar": "node --experimental-strip-types src/parts/RunTitleBar/RunTitleBar.ts",
+    "benchmark:text-search-view": "node --experimental-strip-types src/parts/RunTextSearchView/RunTextSearchView.ts",
     "test": "node --experimental-strip-types --test \"test/*.test.ts\""
   },
   "devDependencies": {
